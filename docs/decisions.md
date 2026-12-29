@@ -7,7 +7,7 @@ Scope agreed before the first line of code, 29 December 2026.
 3. Out of scope: task board, multiple agent profiles, mail, CRM, chat integrations, any personal or client data.
 4. Runs on a Fly.io Sprite and uses at least one Sprites connector: GitHub limited to the demo repository, or "Custom API" with a token limited to it.
 5. The demo page is public read-only. Only the owner can approve, so visitors cannot spend model quota or trigger actions.
-6. Budget: 0 € targeted, Fly Free plan, 5 $ spend limit on the Sprite (not a cap on the whole bill; set to 4 $, because using up the 5 $ allowance moves the account to a paid plan). Existing model subscription, no paid API key.
+6. Budget: 0 € targeted, Fly Free plan, 5 $ spend limit on the Sprite (not a cap on the whole bill; set to 0.90 $: on 29 December the billing page showed only the 1 $ welcome credit, not the 5 $ monthly allowance, and using up the credit can move the account to a paid plan). Existing model subscription, no paid API key.
 7. Box partner prize: only if the loop already works.
 8. Working name "Yes-or-No" (agent's choice).
 9. Approved issues go to a separate repository, `yes-or-no-inbox`, so the connector never has access to this code.
