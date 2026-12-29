@@ -5,7 +5,7 @@
 <p align="center"><b>My agent finds things to do. It can't do them until I say yes.</b><br>
 It lives on a Fly.io Sprite, reads the web every morning and drafts one GitHub issue.</p>
 
-<p align="center"><a href="#install">Install</a> · <a href="#what-happens-each-morning">How it works</a> · <a href="docs/contract.md">Contract</a> · <a href="docs/decisions.md">Decisions</a> · <a href="https://github.com/Zacaria/yes-or-no-inbox/issues">Inbox</a></p>
+<p align="center"><a href="https://yes-or-no-carjs.sprites.app"><b>Live demo</b></a> · <a href="#install">Install</a> · <a href="#what-happens-each-morning">How it works</a> · <a href="docs/contract.md">Contract</a> · <a href="docs/decisions.md">Decisions</a> · <a href="https://github.com/Zacaria/yes-or-no-inbox/issues">Inbox</a></p>
 
 ## Install
 
