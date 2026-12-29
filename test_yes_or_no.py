@@ -90,6 +90,13 @@ class Tests(unittest.TestCase):
             statuses=list(pool.map(lambda _:self.req(self.desk,'/decide',decision,self.headers())[0],range(2)))
         self.assertEqual(sorted(statuses),[200,409]); self.assertEqual(len(Fake.posts),1)
 
+    def test_finds_the_connector_as_sprites_lists_it(self):
+        listed={'connections':[{'provider':'custom_api','provider_account_name':'other','gateway_base_url':'http://gw/other'},
+                               {'provider':'custom_api','provider_account_name':'yes-or-no-github','gateway_base_url':'http://gw/mine'}]}
+        with patch.dict(os.environ), patch.object(agent,'request',return_value=(200,json.dumps(listed))):
+            os.environ.pop('YES_OR_NO_GATEWAY',None)
+            self.assertEqual(agent.gateway(),'http://gw/mine')
+
     def test_gateway_refusal(self):
         agent.look(); Fake.status=403
         status, _ = self.req(self.desk,'/decide',self.decision(agent.state(True)['waiting']),self.headers())

@@ -147,7 +147,7 @@ def gateway():
     try:
         _, raw = request('http://sprite.internal/v1/gateway/list')
         for item in json.loads(raw).get('connections', []):
-            names = (str(item.get('name', '')).lower(), str(item.get('provider', '')).lower())
+            names = (str(item.get('provider_account_name', '')).lower(), str(item.get('provider', '')).lower())
             if item.get('gateway_base_url') and ('github' in names or 'yes-or-no-github' in names):
                 return item['gateway_base_url'].rstrip('/')
     except (OSError, ValueError, AttributeError):
