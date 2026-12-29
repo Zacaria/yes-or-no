@@ -1,19 +1,70 @@
-# Yes-or-No
+<p align="center"><img src="docs/img/gate.gif" alt="Links arrive, one becomes a paper slip and stops at a closed barrier. A yes lifts the barrier." width="100%"></p>
 
-A personal agent that finds one thing worth doing, drafts it, and waits for your yes before acting.
-Built for Fly.io Hack-mas (26 December 2026 to 1 January 2027).
+<h1 align="center">Yes-or-No</h1>
+
+<p align="center"><b>My agent finds things to do. It can't do them until I say yes.</b><br>
+It lives on a Fly.io Sprite, reads the web every morning and drafts one GitHub issue.</p>
+
+<p align="center"><a href="#install">Install</a> · <a href="#what-happens-each-morning">How it works</a> · <a href="docs/contract.md">Contract</a> · <a href="docs/decisions.md">Decisions</a> · <a href="https://github.com/Zacaria/yes-or-no-inbox/issues">Inbox</a></p>
+
+## Install
+
+You need a Fly.io account, [flyctl](https://fly.io/docs/flyctl/install/) 0.5.34 or later, a Claude subscription and a GitHub repository to receive the issues.
+
+1. Fork this repository. In `config.json`, change `about_me`, `sources`, `inbox_repo` and `code_repo`.
+2. Create the Sprite, both web pages and the daily run:
+
+   ```sh
+   fly auth login
+   ORG=my-org REPO=https://github.com/me/yes-or-no ./deploy.sh
+   ```
+
+3. Sign Claude Code in on the Sprite: `fly sprites console -o my-org -s yes-or-no`, then `claude auth login`.
+4. Create a [fine-grained GitHub token](https://github.com/settings/personal-access-tokens/new) limited to the inbox repository, with the single permission **Issues: read and write**.
+5. In the Fly.io dashboard, open **Connectors**, add a **Custom API** and grant it to Sprites whose name starts with `yes-or-no`:
+
+   | Field | Value |
+   |---|---|
+   | Name | `yes-or-no-github` |
+   | Base URL | `https://api.github.com` |
+   | Token | the one from step 4, sent as `Authorization: Bearer` |
+
+The token goes in the dashboard, never on the Sprite. Run `./deploy.sh` again to update.
+
+## What happens each morning
+
+1. A Sprites automation wakes the machine and starts `agent.py look`.
+2. It reads the public feeds in `config.json`: Hacker News, Lobsters and a few release pages.
+3. Claude keeps one link worth about an hour and drafts the issue. It also reads your last ten answers and their comments.
+4. The draft waits. The Sprite goes back to sleep.
+5. You open the desk, edit the text if you like, and say yes or no. A yes opens the issue through the connector.
+
+While a draft waits, the agent does not look for another one.
+
+## Why it can't cheat
+
+- **The model has no tools.** It gets links as text and returns one draft. A web page that tries to give it orders can only change the words of a draft you will read.
+- **The GitHub key is not on the machine.** The connector holds it, and the token only covers the inbox repository.
+- **The public page only reads.** It runs as its own process, with a read-only database and no route that writes. The desk is a private Sprite service: Fly.io checks who you are before the request arrives.
+- **One yes, one issue.** Two clicks at once send one request. If GitHub does not answer, the draft goes back to waiting and nothing is retried on its own.
+
+## Run it on your machine
+
+Python 3.11 or later, nothing to install.
+
+```sh
+python3 -m unittest            # no network, no model
+python3 agent.py look          # real feeds, uses your Claude Code sign-in
+python3 web.py public          # http://localhost:8080
+python3 web.py desk            # http://localhost:3000, no sign-in: anyone on your network can open it
+```
+
+A yes needs the connector, so it only works on a Sprite. Elsewhere the desk says that nothing was sent.
 
 ## Objective
 
-Submit a working entry before 2 January 2027, 08:59 Europe/Paris (before midnight PST on 1 January).
+Submit a working entry to [Fly.io Hack-mas](https://fly.io/hackmas/) before 2 January 2027, 08:59 Europe/Paris. All the code was written during the event.
 
-## Decisions
+What would you let your agent do without asking? [Tell me in an issue.](https://github.com/Zacaria/yes-or-no/issues/new)
 
-1. One loop only: watch public sources, pick one item, draft the action, wait for approval on a web page, execute (for example open a GitHub issue in a demo repository).
-2. New code written during Hack-mas. No code copied from private systems.
-3. Out of scope: task board, multiple agent profiles, mail, CRM, chat integrations, any personal or client data.
-4. Runs on a Fly.io Sprite and uses at least one Sprites connector: GitHub limited to the demo repository, or "Custom API" with a token limited to it.
-5. The demo page is public read-only. Only the owner can approve, so visitors cannot spend model quota or trigger actions.
-6. Budget: 0 € targeted, Fly Free plan, 5 $ spend limit on the Sprite (not a cap on the whole bill). Existing model subscription, no paid API key.
-7. Box partner prize: only if the loop already works.
-8. Working name "Yes-or-No" (agent's choice).
+[MIT](LICENSE)

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yes-or-No: an agent that waits for your yes</title>
+<meta name="description" content="A personal agent on a Fly.io Sprite reads the web every morning and drafts one GitHub issue. Nothing is sent until its owner says yes.">
+<meta property="og:title" content="Yes-or-No: an agent that waits for your yes">
+<meta property="og:description" content="It finds things to do. It can't do them until I say yes.">
+<meta name="theme-color" content="#0E2A22">
+<link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+<link rel="preload" href="/static/overpass.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/base.css">
+<link rel="stylesheet" href="/static/public.css">
+<script src="/static/common.js" defer></script>
+<script src="/static/dither.js" defer></script>
+<script src="/static/gate.js" defer></script>
+<script src="/static/public.js" defer></script>
+</head>
+<body>
+<header class="top wrap">
+  <span class="mark">Yes-or-No</span>
+  <a id="tell-top" href="https://github.com/Zacaria/yes-or-no/issues/new">Tell me what you&rsquo;d let your agent do</a>
+</header>
+<main>
+  <section class="hero wrap" aria-labelledby="headline">
+    <h1 id="headline">My agent finds things to do. <em>It can&rsquo;t do them until I say <b>yes</b>.</em></h1>
+    <p class="lede">It lives on a Fly.io Sprite, reads the web every morning and drafts one GitHub issue.</p>
+    <div id="failed" class="failed" role="alert" hidden>
+      <p>The Sprite did not answer. Reload the page.</p>
+      <button type="button" id="reload">Reload</button>
+    </div>
+    <div id="gate" class="gate">
+      <canvas class="g-bg" aria-hidden="true"></canvas>
+      <div class="g-slip slip-face" aria-hidden="true">
+        <span class="g-slip-k"></span>
+        <strong class="g-slip-t"></strong>
+        <span class="g-slip-s"></span>
+        <span class="g-slip-f"></span>
+      </div>
+      <canvas class="g-fg" aria-hidden="true"></canvas>
+      <div class="g-labels"></div>
+    </div>
+    <p id="caption" class="caption">Asking the Sprite&hellip;</p>
+  </section>
+
+  <section class="wrap block" id="waiting" aria-labelledby="waiting-h">
+    <h2 id="waiting-h">Waiting for a yes</h2>
+    <div id="waiting-body">
+      <div class="slip skeleton" aria-label="Loading the draft"><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+  </section>
+
+  <section class="wrap block" id="answered" aria-labelledby="answered-h">
+    <h2 id="answered-h">Answered</h2>
+    <div id="answered-body">
+      <div class="skeleton rows" aria-label="Loading past answers"><i></i><i></i><i></i></div>
+    </div>
+  </section>
+
+  <section class="wrap block" aria-labelledby="why-h">
+    <h2 id="why-h">Why it can&rsquo;t cheat</h2>
+    <ul class="why">
+      <li><canvas data-art="tools" aria-hidden="true"></canvas><p><b>The model has no tools.</b> It gets links as text and returns one draft.</p></li>
+      <li><canvas data-art="key" aria-hidden="true"></canvas><p><b>The GitHub key is not on the machine.</b> A Sprites connector holds it and only allows opening issues in one repository.</p></li>
+      <li><canvas data-art="door" aria-hidden="true"></canvas><p><b>This page only reads.</b> The answer page opens only for the owner.</p></li>
+    </ul>
+  </section>
+</main>
+<footer class="wrap">
+  <a id="code" href="https://github.com/Zacaria/yes-or-no">Read the code</a>
+  <a id="inbox" href="https://github.com/Zacaria/yes-or-no-inbox/issues">See the inbox</a>
+  <a id="tell" href="https://github.com/Zacaria/yes-or-no/issues/new">Tell me what you&rsquo;d let your agent do</a>
+  <span>Built during Fly.io Hack-mas 2026</span>
+</footer>
+</body>
+</html>
