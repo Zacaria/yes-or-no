@@ -21,3 +21,8 @@ The owner approved it ("it could even be interesting to keep for ourselves after
 12. The model only proposes a rectangle to cut, at most two cells thick, checked before use. No generated code runs. The engine counts the result; the model does not.
 13. A forest run writes one JSON file and nothing else: no draft, no GitHub call. The connector stays reserved for a private yes. No public route can start a run.
 14. No new spending: the 0.90 $ limit stays, and the demo uses one model call.
+
+The owner then chose the screen: the isometric pixel-art islands of the first mockup, with softer colours.
+
+15. The two islands are the home page, because they show a yes and a no at a glance. The previous page moves to `/morning`, unchanged except for a link back.
+16. The home page plays the committed record. The visitor's own fires live in a separate tab, on other forests, with a fixed firebreak that no model picked.

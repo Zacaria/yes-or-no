@@ -10,6 +10,7 @@ from urllib.parse import urlsplit
 import agent
 
 STATIC = Path(__file__).resolve().parent / 'static'
+RECORD = Path(__file__).resolve().parent / 'docs/example-world.json'
 CSP = "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
 
 class Public(BaseHTTPRequestHandler):
@@ -47,7 +48,9 @@ class Public(BaseHTTPRequestHandler):
             if self.denied(): return self.json(403, {'error':'Forbidden.'})
             path = urlsplit(self.path).path
             if path == '/state.json': return self.json(200, agent.state(self.private))
-            if path == '/': name = 'desk.html' if self.private else 'public.html'
+            if path == '/world.json' and not self.private: return self.send(200, RECORD.read_bytes(), cache='no-cache')
+            if path == '/': name = 'desk.html' if self.private else 'worlds.html'
+            elif path == '/morning' and not self.private: name = 'public.html'
             elif path.startswith('/static/'):
                 name = path[len('/static/'):]
                 if not name or '/' in name or '\\' in name or name in ('.','..') or '%' in name or (not self.private and name == 'desk.html'): return self.json(404, {'error':'Not found.'})

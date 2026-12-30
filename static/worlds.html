@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yes-or-No: one fire, two futures</title>
+<meta name="description" content="My agent picks trees to cut before a fire. Watch the same forest burn with a yes and with a no.">
+<meta property="og:title" content="Yes-or-No: one fire, two futures">
+<meta property="og:description" content="My agent picks trees to cut before a fire. Watch the same forest burn with a yes and with a no.">
+<meta name="theme-color" content="#1a202b">
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/worlds.css">
+</head>
+<body>
+<main>
+  <header class="mute">
+    <span>Yes-or-No</span>
+    <nav>
+      <a href="/morning">See my agent&rsquo;s morning</a>
+      <a href="https://github.com/Zacaria/yes-or-no">Read the code</a>
+    </nav>
+  </header>
+  <h1>One fire. Two futures. <em>Do we cut the firebreak?</em></h1>
+  <p id="lede"></p>
+  <div role="tablist" aria-label="Which fire">
+    <button role="tab" id="t-recorded" aria-controls="panel">The agent&rsquo;s plan</button>
+    <button role="tab" id="t-sandbox" aria-controls="panel">Your own fire</button>
+  </div>
+  <div id="panel" role="tabpanel">
+    <div id="stage">
+      <canvas id="view"></canvas>
+      <div id="fail" hidden>
+        <p role="alert">The recording did not load.</p>
+        <button id="retry">Try again</button>
+      </div>
+    </div>
+    <div class="act">
+      <p id="status" role="status"></p>
+      <div class="row">
+        <button id="go" disabled>Strike the match</button>
+        <button id="fresh" hidden>Grow a new forest</button>
+      </div>
+    </div>
+    <div class="cards">
+      <section class="card" id="cy">
+        <h2>Yes: cut it</h2>
+        <dl><dt>Standing</dt><dd data-k="standing"></dd><dt>Burned</dt><dd data-k="burned"></dd><dt>Cut down</dt><dd data-k="cut"></dd></dl>
+        <button id="yes" disabled>Yes, cut the trees</button>
+      </section>
+      <section class="card" id="cn">
+        <h2>No: leave it</h2>
+        <dl><dt>Standing</dt><dd data-k="standing"></dd><dt>Burned</dt><dd data-k="burned"></dd><dt>Cut down</dt><dd data-k="cut"></dd></dl>
+        <button id="no" disabled>No, keep every tree</button>
+      </section>
+    </div>
+    <section id="why" hidden>
+      <h2>Why these <span id="why-n"></span> trees?</h2>
+      <div class="cards">
+        <section class="card"><h3>What I asked</h3><blockquote id="wish"></blockquote></section>
+        <section class="card"><h3>What it answered</h3><blockquote id="answer"></blockquote></section>
+      </div>
+      <p class="mute">Recorded on my Fly.io Sprite on 30 December 2026. This page plays the saved run and calls no model. <a href="/world.json">Open the recording</a></p>
+    </section>
+  </div>
+  <p class="mute">Your answer stays in this browser. A real yes is private: only I can give it, and it opens a GitHub issue.</p>
+  <footer class="mute">Built during Fly.io Hack-mas 2026</footer>
+</main>
+<script src="/static/worlds.js"></script>
+</body>
+</html>

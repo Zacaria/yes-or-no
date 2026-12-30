@@ -5,7 +5,7 @@
 <p align="center"><b>My agent finds things to do. It can't do them until I say yes.</b><br>
 Every morning, it looks for one thing I could try in about an hour. A yes adds a GitHub issue to my to-do list (public when the inbox is public); a no creates no issue. The agent remembers my answer for its next picks. Saying yes installs or runs nothing.</p>
 
-<p align="center"><a href="https://yes-or-no-carjs.sprites.app"><b>Live demo</b></a> · <a href="#install">Install</a> · <a href="#what-happens-each-morning">How it works</a> · <a href="docs/contract.md">Contract</a> · <a href="docs/decisions.md">Decisions</a> · <a href="https://github.com/Zacaria/yes-or-no-inbox/issues">Inbox</a></p>
+<p align="center"><a href="https://yes-or-no-carjs.sprites.app"><b>Live demo</b></a> · <a href="https://yes-or-no-carjs.sprites.app/morning">The morning page</a> · <a href="#install">Install</a> · <a href="#what-happens-each-morning">How it works</a> · <a href="docs/contract.md">Contract</a> · <a href="docs/decisions.md">Decisions</a> · <a href="https://github.com/Zacaria/yes-or-no-inbox/issues">Inbox</a></p>
 
 ## Install
 
@@ -50,16 +50,18 @@ While a draft waits, the agent does not look for another one.
 
 ## Two futures of one forest
 
-A side experiment with no screen yet. A toy forest is about to catch fire. The model picks one strip of trees to cut, then the engine burns two copies of the forest, with and without the cut, from the same seed, wind and match. It counts the trees cut, burned and still standing.
+<img src="docs/img/worlds.png" alt="The same pixel-art forest twice. With the firebreak the fire has stopped; without it two thirds of the trees burned." width="100%">
+
+A toy forest is about to catch fire. The model picks one strip of trees to cut, then the engine burns two copies of the forest, with and without the cut, from the same seed, wind and match. It counts the trees cut, burned and still standing.
 
 ```sh
 python3 agent.py fork                              # one model call, saves the run under data/worlds/
 python3 worlds.py replay docs/example-world.json   # recomputes a real run, no model
 ```
 
-In the saved run, the model cut 3 trees and 488 of 495 were still standing, against 169 without the cut.
+The [demo's home page](https://yes-or-no-carjs.sprites.app) plays a saved run, and a second tab lets you light your own fires in the browser. In the saved run, the model cut 3 trees and 488 of 495 were still standing, against 169 without the cut.
 
-The model has no tools and only returns a rectangle. A run creates no draft and no issue. [How the record is laid out](docs/contract.md#parallel-worlds).
+The model has no tools and only returns a rectangle. A run creates no draft and no issue, and a visitor's answer stays in their browser. [How the record is laid out](docs/contract.md#parallel-worlds).
 
 ## Run it on your machine
 
@@ -68,7 +70,7 @@ Python 3.11 or later, nothing to install.
 ```sh
 python3 -m unittest            # no network, no model
 python3 agent.py look          # real feeds, uses your Claude Code sign-in
-python3 web.py public          # http://localhost:8080
+python3 web.py public          # http://localhost:8080, and /morning
 python3 web.py desk            # http://localhost:3000, no sign-in: anyone on your network can open it
 ```
 

@@ -1,6 +1,7 @@
 import concurrent.futures
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -129,6 +130,20 @@ class Tests(unittest.TestCase):
         self.assertEqual(self.req(self.desk,'/look',{}, {'Origin':'http://foreign','Content-Type':'application/json'})[0],403)
         self.assertEqual(self.req(self.desk,'/state.json',headers={'x-sprite-public-internet':'true'})[0],403)
 
+    def test_public_pages_and_recorded_run(self):
+        base = 'http://127.0.0.1:%s' % self.public.server_port
+        def get(path):
+            with urllib.request.urlopen(base+path) as r: return r.headers['Content-Type'], r.read().decode()
+        # the replay needs neither the model nor the database
+        with patch.object(agent,'connect',side_effect=AssertionError('database opened')), patch.object(agent,'ask_model',side_effect=AssertionError('model called')):
+            self.assertIn('/static/worlds.js', get('/')[1])
+            self.assertIn('/static/gate.js', get('/morning')[1])
+            kind, body = get('/world.json')
+        self.assertEqual(kind,'application/json')
+        self.assertEqual(json.loads(body), json.loads((Path(__file__).parent/'docs/example-world.json').read_text()))
+        self.assertEqual(self.req(self.public,'/world.json',{},method='POST')[0],405)
+        self.assertEqual(self.req(self.desk,'/world.json')[0],404)
+
     def test_waiting_prevents_second_model(self):
         agent.look(); self.log.unlink()
         self.assertEqual(self.req(self.desk,'/look',{},self.headers())[0],409)
@@ -200,6 +215,29 @@ class WorldsTests(unittest.TestCase):
         record = json.loads((Path(__file__).parent/'docs/example-world.json').read_text())
         result = worlds.replay(record)
         self.assertGreater(result['worlds']['cut']['standing'], result['worlds']['whole']['standing'])
+
+    @unittest.skipUnless(shutil.which('node'), 'needs node')
+    def test_page_shows_the_recorded_figures(self):
+        root = Path(__file__).parent
+        script = (root/'static/worlds.js').read_text().split('/* ---------- pixel art')[0] + '''
+        const record = JSON.parse(require('fs').readFileSync(0)), {cut, whole} = record.worlds;
+        const last = Math.max(cut.fire.length, whole.fire.length) - 1;
+        const forest = makeForest(7), at = snap(forest, 6, 10, SANDBOX_CUT);
+        const run = (c) => simulate(forest, 7, at, c), a = run(SANDBOX_CUT), b = run(null);
+        console.log(JSON.stringify({
+          cut: countsAt(cut, last), whole: countsAt(whole, last), early: burning(whole, 0),
+          yes: sentence(record, last, 'yes', false), no: sentence(record, last, 'no', false),
+          same: JSON.stringify(run(null)) === JSON.stringify(b),
+          subset: a.fire.flat().every((i) => b.fire.flat().includes(i)),
+          counts: [a, b].every((w) => countsAt(w, w.fire.length).standing === w.standing),
+        }));'''
+        run = subprocess.run(['node','-e',script], input=(root/'docs/example-world.json').read_text(), text=True, capture_output=True)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(json.loads(run.stdout), {
+            'cut':{'standing':488,'burned':4,'cut':3}, 'whole':{'standing':169,'burned':326,'cut':0}, 'early':True,
+            'yes':'Good call. Cutting kept 319 more trees standing: 488 against 169.',
+            'no':'Costly call. Cutting kept 319 more trees standing: 488 against 169.',
+            'same':True, 'subset':True, 'counts':True})
 
     def test_invalid_inputs(self):
         import worlds

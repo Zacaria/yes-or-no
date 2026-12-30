@@ -12,6 +12,17 @@ Python 3 standard library only. No dependency, no build step.
 The model has no tools. It receives links as text and returns one JSON object. It cannot reach the connector.
 Only `agent.decide()` calls the connector, and only for a draft whose status is `waiting`.
 
+## Public pages
+
+| Address | What it shows | What it reads |
+|---|---|---|
+| `/` | the recorded forest run on two islands, and a sandbox | `/world.json` only |
+| `/morning` | the draft that waits and the past answers | `/state.json` |
+| `/world.json` | `docs/example-world.json`, as committed | nothing else |
+
+`/` opens no database and calls no model, so the replay still works when Claude Code is signed out.
+On `/`, a visitor's yes or no stays in the browser: it keeps one island and sends nothing. The desk has neither `/morning` nor `/world.json`.
+
 ## Draft statuses
 
 `waiting` -> `sending` -> `yes` (the issue exists), or `waiting` -> `no`.
@@ -70,9 +81,9 @@ The scenario (`seed`, `wind`, `gestures`, the owner's `wish`) is in `config.json
 
 `agent.py fork` asks the model once for a rectangle `{x0, y0, x1, y1}` (inclusive, at most 2 cells thick, never on a cell that gets lit) and a sentence saying why. An invalid answer stops the run; there is no retry. The record is saved as `worlds/<UTC time>.json` next to the database (`data/worlds/` by default).
 
-## Record, for a future screen
+## Record
 
-`docs/example-world.json` is a real run. No route serves these files yet.
+`docs/example-world.json` is a real run made on the Sprite, and the one `/` plays. No route serves the other runs saved in `data/worlds/`.
 
 | Field | Meaning |
 |---|---|
@@ -86,3 +97,5 @@ The scenario (`seed`, `wind`, `gestures`, the owner's `wish`) is in `config.json
 | `worlds.whole`, `worlds.cut` | `trees`, `cut`, `burned`, `standing` (= `trees` - `cut` - `burned`), and `fire` |
 
 `fire[t]` lists the cells that catch at tick `t`, each as `y * 30 + x`. A screen plays it without knowing the rule: a cell burns from its tick for 4 ticks, then is ash. Trees inside `cut` are stumps in the second future.
+
+`static/worlds.js` plays these lists and never recomputes the recorded run. The "Your own fire" tab grows other forests in the browser with the same rule but its own rolls, so its forests and results are not those of `worlds.py`.
