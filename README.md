@@ -3,7 +3,7 @@
 <h1 align="center">Yes-or-No</h1>
 
 <p align="center"><b>My agent finds things to do. It can't do them until I say yes.</b><br>
-It lives on a Fly.io Sprite, reads the web every morning and drafts one GitHub issue.</p>
+Every morning, it looks for one thing I could try in about an hour. A yes adds a GitHub issue to my to-do list (public when the inbox is public); a no creates no issue. The agent remembers my answer for its next picks. Saying yes installs or runs nothing.</p>
 
 <p align="center"><a href="https://yes-or-no-carjs.sprites.app"><b>Live demo</b></a> · <a href="#install">Install</a> · <a href="#what-happens-each-morning">How it works</a> · <a href="docs/contract.md">Contract</a> · <a href="docs/decisions.md">Decisions</a> · <a href="https://github.com/Zacaria/yes-or-no-inbox/issues">Inbox</a></p>
 

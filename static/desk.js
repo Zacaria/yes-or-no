@@ -90,6 +90,7 @@ function draftView(state) {
     el('p', { class: 'hint', id: 'body-hint', text: 'Posted exactly like this in ' + inboxRepo(state.inbox_url) }),
     el('label', { for: 'comment', text: 'Comment (optional)' }), comment,
     el('p', { class: 'hint', id: 'comment-hint', text: 'Private. The agent reads it before its next pick.' }),
+    el('p', { class: 'hint', text: 'Yes opens an issue; it installs or runs nothing. No creates no issue and records your answer.' }),
     el('div', { class: 'actions' }, yes, no));
   // Enter in a field must never answer for him.
   form.addEventListener('submit', (event) => event.preventDefault());
