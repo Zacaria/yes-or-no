@@ -9,5 +9,6 @@
   ],
   "inbox_repo": "Zacaria/yes-or-no-inbox",
   "code_repo": "Zacaria/yes-or-no",
-  "model": "sonnet"
+  "model": "sonnet",
+  "forest": {"seed": 7, "wind": "E", "gestures": [{"tick": 0, "ignite": [6, 10]}], "wish": "Keep as many trees standing as you can, and cut as few as possible for the firebreak."}
 }

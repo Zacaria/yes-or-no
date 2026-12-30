@@ -12,3 +12,12 @@ Scope agreed before the first line of code, 29 December 2026.
 8. Working name "Yes-or-No" (agent's choice).
 9. Approved issues go to a separate repository, `yes-or-no-inbox`, so the connector never has access to this code.
 10. The answer page has no password of its own: it is a private Sprite service, and Fly.io signs the owner in before a request reaches it.
+
+## Parallel Worlds, 30 December 2026
+
+The owner approved it ("it could even be interesting to keep for ourselves afterwards, so go ahead"). The agent chose what to simulate: a toy forest fire, and a firebreak that keeps as many trees as possible while cutting as few as possible.
+
+11. A reusable engine without a screen: one initial forest, one rule, one list of gestures, two futures (with and without the firebreak) that share the seed, the wind, the fire start and every gesture.
+12. The model only proposes a rectangle to cut, at most two cells thick, checked before use. No generated code runs. The engine counts the result; the model does not.
+13. A forest run writes one JSON file and nothing else: no draft, no GitHub call. The connector stays reserved for a private yes. No public route can start a run.
+14. No new spending: the 0.90 $ limit stays, and the demo uses one model call.

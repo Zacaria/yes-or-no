@@ -1,6 +1,8 @@
 import concurrent.futures
 import json
 import os
+import subprocess
+import sys
 import tempfile
 import threading
 import unittest
@@ -43,10 +45,10 @@ class Tests(unittest.TestCase):
         Fake.posts = []; Fake.status = 201
         self.url = 'http://127.0.0.1:' + str(self.server.server_port)
         self.cfg = root / 'config.json'
-        self.cfg.write_text(json.dumps({'about_me':'Developer','sources':[{'name':'News','kind':'hn','url':self.url}],'code_repo':'a/b','inbox_repo':'a/c','model':'sonnet'}))
+        self.cfg.write_text(json.dumps({'about_me':'Developer','sources':[{'name':'News','kind':'hn','url':self.url}],'code_repo':'a/b','inbox_repo':'a/c','model':'sonnet','forest':{'seed':7,'wind':'E','gestures':[{'tick':0,'ignite':[6,10]}],'wish':'Save trees'}}))
         self.log = root / 'prompt'
         self.model = root / 'model.py'
-        self.model.write_text('import sys,json,os\nprompt=sys.stdin.read()\nopen(os.environ["TEST_PROMPT"],"w").write(prompt)\nprint(json.dumps({"structured_output":{"pick":int(os.environ.get("TEST_PICK","0")),"why":"For you.","issue_title":"Try @someone repo/name#12","issue_body":"See https://github.com/a/b"}}))\n')
+        self.model.write_text('import sys,json,os\nprompt=sys.stdin.read()\nopen(os.environ["TEST_PROMPT"],"w").write(prompt)\nprint(json.dumps({"structured_output":json.loads(os.environ["TEST_OUTPUT"]) if "TEST_OUTPUT" in os.environ else {"pick":int(os.environ.get("TEST_PICK","0")),"why":"For you.","issue_title":"Try @someone repo/name#12","issue_body":"See https://github.com/a/b"}}))\n')
         self.env = patch.dict(os.environ, {'YES_OR_NO_DB':str(root/'db'), 'YES_OR_NO_GATEWAY':self.url, 'YES_OR_NO_MODEL_CMD':'python3 '+str(self.model), 'TEST_PROMPT':str(self.log)})
         self.env.start(); self.addCleanup(self.env.stop)
         self.config = patch.object(agent, 'CONFIG', self.cfg); self.config.start(); self.addCleanup(self.config.stop)
@@ -137,5 +139,69 @@ class Tests(unittest.TestCase):
             with self.assertRaises(ValueError): agent.look()
         state=agent.state(True)
         self.assertIsNone(state['waiting']); self.assertIsNotNone(state['last_look']['error'])
+
+    def test_fork_and_replay(self):
+        import worlds
+        output = {'x0':12,'y0':0,'x1':12,'y1':21,'why':'A break.'}
+        with patch.dict(os.environ, {'TEST_OUTPUT':json.dumps(output)}), patch.object(agent, 'gateway', side_effect=AssertionError('gateway called')), patch.object(agent, 'connect', side_effect=AssertionError('database opened')), patch.object(agent.subprocess, 'run', wraps=subprocess.run) as model:
+            path = agent.fork()
+        self.assertEqual(model.call_count, 1)
+        record = json.loads(path.read_text())
+        self.assertEqual(list(path.parent.glob('*.json')), [path])
+        self.assertEqual(worlds.replay(record), worlds.compare(7,'E',[{'tick':0,'ignite':[6,10]}],record['cut']))
+        self.assertEqual(Fake.posts, [])
+        self.assertIsNone(agent.state(True)['waiting'])
+        self.assertEqual(json.loads(self.log.read_text())['map'], worlds.forest(7))
+        record['worlds']['whole']['burned'] += 1
+        with self.assertRaises(ValueError): worlds.replay(record)
+
+    def test_fork_cli_and_replay_cli(self):
+        root = Path(self.tmp.name)
+        output = {'x0':12,'y0':0,'x1':12,'y1':21,'why':'A break.'}
+        env = dict(os.environ, YES_OR_NO_DB=str(root/'fresh'/'db'), TEST_OUTPUT=json.dumps(output))
+        app = Path(agent.__file__).parent
+        fork = subprocess.run([sys.executable,str(app/'agent.py'),'fork'], env=env, text=True, capture_output=True)
+        self.assertEqual(fork.returncode, 0, fork.stderr)
+        path = Path(fork.stdout.splitlines()[-1])
+        self.assertFalse((root/'fresh'/'db').exists())
+        replay = subprocess.run([sys.executable,str(app/'worlds.py'),'replay',str(path)], text=True, capture_output=True)
+        self.assertEqual(replay.returncode, 0, replay.stderr)
+        self.assertIn('whole 495 0 326 169', replay.stdout)
+        self.assertIn('Replay matches.', replay.stdout)
+        record = json.loads(path.read_text()); record['rule'] = 2; path.write_text(json.dumps(record))
+        replay = subprocess.run([sys.executable,str(app/'worlds.py'),'replay',str(path)], text=True, capture_output=True)
+        self.assertEqual(replay.returncode, 1)
+        self.assertIn('rule', replay.stderr)
+
+    def test_fork_invalid_cut_saves_nothing(self):
+        output = {'x0':6,'y0':10,'x1':6,'y1':10,'why':'Bad break.'}
+        with patch.dict(os.environ, {'TEST_OUTPUT':json.dumps(output)}):
+            with self.assertRaises(ValueError): agent.fork()
+        self.assertFalse((Path(self.tmp.name)/'worlds').exists())
+        self.assertEqual(Fake.posts, [])
+        self.assertIsNone(agent.state(True)['waiting'])
+
+class WorldsTests(unittest.TestCase):
+    def test_determinism_and_divergence(self):
+        import worlds
+        gestures = [{'tick':0,'ignite':[6,10]}]
+        cut = {'x0':12,'y0':0,'x1':12,'y1':21}
+        record = worlds.compare(7,'E',gestures,cut)
+        self.assertEqual(record, worlds.compare(7,'E',gestures,cut))
+        whole, other = record['worlds']['whole'], record['worlds']['cut']
+        self.assertEqual((whole['trees'], whole['burned'], whole['standing']), (495,326,169))
+        self.assertGreaterEqual(whole['burned'], whole['trees'] * .4)
+        self.assertNotEqual(whole['burned'], other['burned'])
+        self.assertLessEqual(set(sum(other['fire'], [])), set(sum(whole['fire'], [])))
+        self.assertEqual(other['standing'], other['trees']-other['cut']-other['burned'])
+
+    def test_invalid_inputs(self):
+        import worlds
+        gestures = [{'tick':0,'ignite':[6,10]}]
+        valid = {'x0':12,'y0':0,'x1':12,'y1':21}
+        for cut in ({'x0':1,'y0':1,'x1':3,'y1':3}, {'x0':-1,'y0':0,'x1':0,'y1':1}, {'x0':True,'y0':0,'x1':1,'y1':1}, {'x0':6,'y0':10,'x1':6,'y1':10}):
+            with self.subTest(cut=cut), self.assertRaises(ValueError): worlds.compare(7,'E',gestures,cut)
+        for bad in ([], [{'tick':True,'ignite':[6,10]}], [{'tick':0,'ignite':[True,10]}], [{'tick':501,'ignite':[6,10]}], [{'tick':0,'ignite':[30,10]}]):
+            with self.subTest(gestures=bad), self.assertRaises(ValueError): worlds.compare(7,'E',bad,valid)
 
 if __name__ == '__main__': unittest.main()

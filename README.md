@@ -48,6 +48,17 @@ While a draft waits, the agent does not look for another one.
 - **The public page only reads.** It runs as its own process, with a read-only database and no route that writes. The desk is a private Sprite service: Fly.io checks who you are before the request arrives.
 - **One yes, one issue.** Two clicks at once send one request. If GitHub does not answer, the draft goes back to waiting and nothing is retried on its own.
 
+## Two futures of one forest
+
+A side experiment with no screen yet. A toy forest is about to catch fire. The model picks one strip of trees to cut, then the engine burns two copies of the forest, with and without the cut, from the same seed, wind and match. It counts the trees cut, burned and still standing.
+
+```sh
+python3 agent.py fork                              # one model call, saves the run under data/worlds/
+python3 worlds.py replay docs/example-world.json   # recomputes a real run, no model
+```
+
+The model has no tools and only returns a rectangle. A run creates no draft and no issue. [How the record is laid out](docs/contract.md#parallel-worlds).
+
 ## Run it on your machine
 
 Python 3.11 or later, nothing to install.

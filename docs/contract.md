@@ -7,6 +7,7 @@ Python 3 standard library only. No dependency, no build step.
 | `python3 web.py public` | 8080 | anyone | `GET` and `HEAD` only, opens the database read-only |
 | `python3 web.py desk` | 3000 | Fly.io signs the owner in before the request arrives | read, decide, look again |
 | `python3 agent.py look` | none | started by a daily Sprites automation, or by the desk | read the sources, ask the model, save one draft |
+| `python3 agent.py fork` | none | started by the owner, from a shell | ask the model where to cut, simulate both forests, save one file |
 
 The model has no tools. It receives links as text and returns one JSON object. It cannot reach the connector.
 Only `agent.decide()` calls the connector, and only for a draft whose status is `waiting`.
@@ -53,3 +54,35 @@ The desk adds three private fields: `last_look.error`, `waiting.error` (text or 
 - `POST /look` with `{}`. 202 with the new state. 409 if it is already looking or a draft waits.
 - Errors are `{"error": "sentence for the owner"}`.
 - Both need `Content-Type: application/json` and an `Origin` whose host is the request's `Host`.
+
+## Parallel Worlds
+
+`worlds.py` is the engine: pure functions, no network, no database. The same input always gives the same output.
+
+- `forest(seed)` builds the initial map: 22 rows of 30 cells, `T` tree, `.` ground, `~` water.
+- `simulate(grid, seed, wind, gestures, cut)` runs one future on its own copy of the trees.
+- `compare(seed, wind, gestures, cut)` runs both futures and returns the record below.
+- `python3 worlds.py replay FILE` computes a saved record again and fails on any difference.
+
+Rule 1: a tree burns for 4 ticks. Each tick it may light its 8 neighbours, more likely downwind, and rarely throws an ember 3 or 4 cells ahead. Each roll depends only on the seed, the two cells and the age of the fire, so the two futures differ only because of the cut: every tree burned with the firebreak also burns without it.
+
+The scenario (`seed`, `wind`, `gestures`, the owner's `wish`) is in `config.json` under `forest`.
+
+`agent.py fork` asks the model once for a rectangle `{x0, y0, x1, y1}` (inclusive, at most 2 cells thick, never on a cell that gets lit) and a sentence saying why. An invalid answer stops the run; there is no retry. The record is saved as `worlds/<UTC time>.json` next to the database (`data/worlds/` by default).
+
+## Record, for a future screen
+
+`docs/example-world.json` is a real run. No route serves these files yet.
+
+| Field | Meaning |
+|---|---|
+| `rule` | version of the rule; replay refuses another one |
+| `seed`, `wind` | `wind` is `N`, `E`, `S` or `W`, the way the fire is pushed |
+| `gestures` | `[{"tick": 0, "ignite": [x, y]}]`, applied to both futures |
+| `forest` | the initial map, 22 strings of 30 characters |
+| `cut` | `{x0, y0, x1, y1}`, the rectangle cut before tick 0 in the second future |
+| `why` | the model's sentence; it is text, not a fact checked by the engine |
+| `wish` | the owner's preference given to the model |
+| `worlds.whole`, `worlds.cut` | `trees`, `cut`, `burned`, `standing` (= `trees` - `cut` - `burned`), and `fire` |
+
+`fire[t]` lists the cells that catch at tick `t`, each as `y * 30 + x`. A screen plays it without knowing the rule: a cell burns from its tick for 4 ticks, then is ash. Trees inside `cut` are stumps in the second future.
