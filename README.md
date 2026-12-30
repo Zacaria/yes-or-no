@@ -57,6 +57,8 @@ python3 agent.py fork                              # one model call, saves the r
 python3 worlds.py replay docs/example-world.json   # recomputes a real run, no model
 ```
 
+In the saved run, the model cut 3 trees and 488 of 495 were still standing, against 169 without the cut.
+
 The model has no tools and only returns a rectangle. A run creates no draft and no issue. [How the record is laid out](docs/contract.md#parallel-worlds).
 
 ## Run it on your machine

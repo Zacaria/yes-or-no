@@ -195,6 +195,12 @@ class WorldsTests(unittest.TestCase):
         self.assertLessEqual(set(sum(other['fire'], [])), set(sum(whole['fire'], [])))
         self.assertEqual(other['standing'], other['trees']-other['cut']-other['burned'])
 
+    def test_committed_example_still_replays(self):
+        import worlds
+        record = json.loads((Path(__file__).parent/'docs/example-world.json').read_text())
+        result = worlds.replay(record)
+        self.assertGreater(result['worlds']['cut']['standing'], result['worlds']['whole']['standing'])
+
     def test_invalid_inputs(self):
         import worlds
         gestures = [{'tick':0,'ignite':[6,10]}]
