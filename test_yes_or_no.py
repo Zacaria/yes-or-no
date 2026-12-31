@@ -318,4 +318,42 @@ class WorldsTests(unittest.TestCase):
         for bad in ([], [{'tick':True,'ignite':[6,10]}], [{'tick':0,'ignite':[True,10]}], [{'tick':501,'ignite':[6,10]}], [{'tick':0,'ignite':[30,10]}]):
             with self.subTest(gestures=bad), self.assertRaises(ValueError): worlds.compare(7,'E',bad,valid)
 
+class MorningPageTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which('node'), 'needs node')
+    def test_initial_error_clears_after_successful_retry(self):
+        script = """
+        const assert = require('node:assert/strict');
+        const vm = require('node:vm');
+        const nodes = {}, select = id => nodes[id] ??= {
+          hidden: id === '#failed', addEventListener() {}, replaceChildren() {},
+        };
+        let fail = true, retry;
+        const context = {
+          $: select, document: { querySelectorAll: () => [] },
+          createGate: () => ({ update() {} }), console: { warn() {} },
+          getState: async () => {
+            if (fail) throw new Error('offline');
+            return { waiting: null, history: [] };
+          },
+          onReturn: load => { retry = load; }, el: () => ({}), safeHref: () => null,
+        };
+        const hidden = () => ['#failed', '#caption', '#waiting', '#answered'].map(id => select(id).hidden);
+        (async () => {
+          await vm.runInNewContext(require('node:fs').readFileSync('static/public.js', 'utf8'), context);
+          assert.deepEqual(hidden(), [false, true, true, true]);
+          fail = false;
+          await retry();
+          assert.deepEqual(hidden(), [true, false, false, false]);
+          fail = true;
+          await retry();
+          assert.deepEqual(hidden(), [true, false, false, false]);
+        })().catch(error => { console.error(error); process.exitCode = 1; });
+        """
+        run = subprocess.run(
+            ['node', '-e', script], cwd=Path(__file__).parent,
+            text=True, capture_output=True, check=False, timeout=10,
+        )
+        self.assertEqual(run.returncode, 0, run.stderr)
+
+
 if __name__ == '__main__': unittest.main()
