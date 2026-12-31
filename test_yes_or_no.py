@@ -192,6 +192,38 @@ class Tests(unittest.TestCase):
         self.assertEqual(replay.returncode, 1)
         self.assertIn('rule', replay.stderr)
 
+    def test_fork_invalid_scenario_does_not_call_model(self):
+        import worlds
+        cfg = json.loads(self.cfg.read_text())
+        original = cfg['forest']
+        cut = {'x0':12,'y0':0,'x1':12,'y1':21}
+        output = dict(cut, why='A break.')
+        cases = [
+            ({'seed':'7'}, 'Invalid seed.'),
+            ({'wind':'NE'}, 'Invalid wind.'),
+            ({'gestures':[]}, 'Invalid gestures.'),
+            ({'gestures':[{'tick':-1,'ignite':[6,10]}]}, 'Invalid gesture.'),
+            ({'gestures':[{'tick':0,'ignite':[6]}]}, 'Invalid ignition.'),
+            ({'gestures':[{'tick':0,'ignite':[-1,10]}]}, 'Ignition must be on a tree.'),
+            ({'gestures':[{'tick':0,'ignite':[7,16]}]}, 'Ignition must be on a tree.'),
+        ]
+        for change, message in cases:
+            with self.subTest(change=change):
+                self.log.unlink(missing_ok=True)
+                scenario = dict(original, **change)
+                cfg['forest'] = scenario
+                self.cfg.write_text(json.dumps(cfg))
+                with self.assertRaises(ValueError) as compared:
+                    worlds.compare(scenario['seed'], scenario['wind'], scenario['gestures'], cut)
+                self.assertEqual(str(compared.exception), message)
+                with patch.dict(os.environ, {'TEST_OUTPUT':json.dumps(output)}), self.assertRaises(ValueError) as forked:
+                    agent.fork()
+                self.assertEqual(str(forked.exception), message)
+                self.assertFalse(self.log.exists(), 'The fake model was called')
+                self.assertFalse((Path(self.tmp.name)/'worlds').exists())
+                self.assertEqual(Fake.posts, [])
+                self.assertIsNone(agent.state(True)['waiting'])
+
     def test_fork_invalid_cut_saves_nothing(self):
         output = {'x0':6,'y0':10,'x1':6,'y1':10,'why':'Bad break.'}
         with patch.dict(os.environ, {'TEST_OUTPUT':json.dumps(output)}), self.assertRaises(ValueError):

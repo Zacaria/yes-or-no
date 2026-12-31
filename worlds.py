@@ -50,7 +50,7 @@ def simulate(grid, seed, wind, gestures, cut=None):
         tick += 1
     return {'trees':len(trees), 'cut':len(removed), 'burned':len(burned), 'standing':len(trees)-len(removed)-len(burned), 'fire':fire}
 
-def compare(seed, wind, gestures, cut):
+def validate_scenario(seed, wind, gestures):
     if type(seed) is not int: raise ValueError('Invalid seed.')
     if not isinstance(wind, str) or wind not in WINDS: raise ValueError('Invalid wind.')
     grid = forest(seed)
@@ -61,6 +61,10 @@ def compare(seed, wind, gestures, cut):
         if not isinstance(pos, list) or len(pos) != 2 or any(type(v) is not int for v in pos): raise ValueError('Invalid ignition.')
         x, y = pos
         if not (0 <= x < W and 0 <= y < H) or grid[y][x] != 'T': raise ValueError('Ignition must be on a tree.')
+    return grid
+
+def compare(seed, wind, gestures, cut):
+    grid = validate_scenario(seed, wind, gestures)
     if not isinstance(cut, dict) or set(cut) != {'x0','y0','x1','y1'} or any(type(v) is not int for v in cut.values()): raise ValueError('Invalid cut.')
     x0, y0, x1, y1 = (cut[k] for k in ('x0','y0','x1','y1'))
     if not (0 <= x0 <= x1 < W and 0 <= y0 <= y1 < H) or min(x1-x0,y1-y0) > 1: raise ValueError('Invalid cut.')
