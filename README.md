@@ -82,4 +82,16 @@ Submit a working entry to [Fly.io Hack-mas](https://fly.io/hackmas/) before 2 Ja
 
 What would you let your agent do without asking? [Tell me in an issue.](https://github.com/Zacaria/yes-or-no/issues/new)
 
+## Contributors
+
+[![Contributors](https://contrib.rocks/image?repo=Zacaria/yes-or-no)](https://github.com/Zacaria/yes-or-no/graphs/contributors)
+
+## Releases
+
+Publish GitHub releases with generated release notes:
+
+```sh
+gh release create <tag> --generate-notes
+```
+
 [MIT](LICENSE)
