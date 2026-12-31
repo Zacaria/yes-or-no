@@ -2,6 +2,7 @@ import concurrent.futures
 import json
 import os
 import shutil
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -195,6 +196,42 @@ class Tests(unittest.TestCase):
         self.assertFalse((Path(self.tmp.name)/'worlds').exists())
         self.assertEqual(Fake.posts, [])
         self.assertIsNone(agent.state(True)['waiting'])
+
+class ConnectionTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        env = patch.dict(os.environ, {'YES_OR_NO_DB':str(Path(tmp.name)/'db')})
+        env.start(); self.addCleanup(env.stop)
+        agent.init()
+
+    def assert_closed(self, db):
+        with self.assertRaises(sqlite3.ProgrammingError):
+            db.execute('SELECT 1')
+
+    def test_connect_commits_and_closes(self):
+        with agent.connect() as db:
+            db.execute('INSERT INTO looks (at) VALUES (?)', ('test',))
+        # A separate connection must see the committed row.
+        with agent.connect(readonly=True) as reader:
+            self.assertEqual(reader.execute('SELECT at FROM looks').fetchone()['at'], 'test')
+        self.assert_closed(db)
+        self.assert_closed(reader)
+
+    def test_connect_rolls_back_and_closes(self):
+        with self.assertRaisesRegex(RuntimeError, 'abort'):
+            with agent.connect() as db:
+                db.execute('INSERT INTO looks (at) VALUES (?)', ('test',))
+                raise RuntimeError('abort')
+        with agent.connect(readonly=True) as reader:
+            self.assertEqual(reader.execute('SELECT COUNT(*) FROM looks').fetchone()[0], 0)
+        self.assert_closed(db)
+
+    def test_readonly_connect_rejects_writes_and_closes(self):
+        with self.assertRaises(sqlite3.OperationalError):
+            with agent.connect(readonly=True) as db:
+                db.execute('INSERT INTO looks (at) VALUES (?)', ('test',))
+        self.assert_closed(db)
 
 class WorldsTests(unittest.TestCase):
     def test_determinism_and_divergence(self):

@@ -11,6 +11,7 @@ import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 import worlds
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -34,6 +35,7 @@ def config():
 def db_path():
     return Path(os.environ.get('YES_OR_NO_DB', ROOT / 'data/yes-or-no.db')).resolve()
 
+@contextmanager
 def connect(readonly=False):
     path = db_path()
     if readonly:
@@ -41,8 +43,13 @@ def connect(readonly=False):
     else:
         path.parent.mkdir(parents=True, exist_ok=True)
         db = sqlite3.connect(path, timeout=30)
-    db.row_factory = sqlite3.Row
-    return db
+    try:
+        db.row_factory = sqlite3.Row
+        with db:
+            yield db
+    finally:
+        # The SQLite context manager handles transactions, not connection lifetime.
+        db.close()
 
 def init():
     with connect() as db:
