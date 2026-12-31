@@ -153,6 +153,39 @@ class Tests(unittest.TestCase):
         self.assertEqual(self.req(self.desk,'/look',{},self.headers())[0],409)
         self.assertFalse(self.log.exists())
 
+    def test_stale_look_does_not_hide_waiting_draft(self):
+        # A killed worker left an unfinished row. A later look completed and
+        # prepared a draft without restarting the desk or recovering old rows.
+        with agent.connect() as db:
+            old_id = db.execute("INSERT INTO looks(at) VALUES(strftime('%Y-%m-%dT%H:%M:%SZ','now','-11 minutes'))").lastrowid
+        agent.look()
+        for server in (self.desk, self.public):
+            with self.subTest(private=server is self.desk):
+                status, state = self.req(server, '/state.json')
+                self.assertEqual(status, 200)
+                self.assertFalse(state['looking'])
+                self.assertIsNotNone(state['waiting'])
+                self.assertIsNotNone(state['last_look'])
+        with agent.connect() as db:
+            self.assertIsNone(db.execute('SELECT finished_at FROM looks WHERE id=?', (old_id,)).fetchone()['finished_at'])
+        with self.assertRaises(agent.Waiting):
+            agent.start_look()
+
+    def test_look_status_uses_same_expiry_as_start(self):
+        with agent.connect() as db:
+            db.execute("INSERT INTO looks(at) VALUES(strftime('%Y-%m-%dT%H:%M:%SZ','now','-10 minutes'))")
+        self.assertFalse(agent.state(True)['looking'])
+        self.assertFalse(agent.state()['looking'])
+        latest = agent.start_look()
+        self.assertTrue(agent.state(True)['looking'])
+        self.assertTrue(agent.state()['looking'])
+        with self.assertRaises(agent.Busy):
+            agent.start_look()
+        with agent.connect() as db:
+            db.execute('UPDATE looks SET finished_at=? WHERE id=?', (agent.now(), latest))
+        self.assertFalse(agent.state(True)['looking'])
+        self.assertFalse(agent.state()['looking'])
+
     def test_invalid_selection(self):
         with patch.dict(os.environ, {'TEST_PICK':'999'}), self.assertRaises(ValueError):
             agent.look()
