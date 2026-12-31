@@ -161,10 +161,11 @@ def look():
 def fork():
     cfg = config()
     scenario = cfg['forest']
+    grid = worlds.validate_scenario(scenario['seed'],scenario['wind'],scenario['gestures'])
     keys = ('x0','y0','x1','y1')
     schema = {'type':'object','properties':{**{k:{'type':'integer'} for k in keys},'why':{'type':'string'}},'required':[*keys,'why'],'additionalProperties':False}
     system = "Place one firebreak before a fire in a toy forest. x is the column from 0 at the left, y the row from 0 at the top. The rectangle is inclusive, at most 2 cells thick, and must not contain a cell that gets lit. Fire mostly travels downwind, also sideways, and embers can jump 3 or 4 cells, so no line is guaranteed. Follow the owner's wish. why is one or two plain sentences."
-    prompt = json.dumps({'wish':scenario['wish'],'wind':scenario['wind'],'gestures':scenario['gestures'],'map':worlds.forest(scenario['seed'])}, ensure_ascii=False)
+    prompt = json.dumps({'wish':scenario['wish'],'wind':scenario['wind'],'gestures':scenario['gestures'],'map':grid}, ensure_ascii=False)
     result = ask_model(cfg['model'],system,schema,prompt)
     if set(result) != {*keys,'why'} or not isinstance(result['why'],str) or not result['why'].strip() or len(result['why']) > 400: raise ValueError('Invalid model answer.')
     record = worlds.compare(scenario['seed'],scenario['wind'],scenario['gestures'],{k:result[k] for k in keys})

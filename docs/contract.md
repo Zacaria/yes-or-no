@@ -79,7 +79,7 @@ Rule 1: a tree burns for 4 ticks. Each tick it may light its 8 neighbours, more 
 
 The scenario (`seed`, `wind`, `gestures`, the owner's `wish`) is in `config.json` under `forest`.
 
-`agent.py fork` asks the model once for a rectangle `{x0, y0, x1, y1}` (inclusive, at most 2 cells thick, never on a cell that gets lit) and a sentence saying why. An invalid answer stops the run; there is no retry. The record is saved as `worlds/<UTC time>.json` next to the database (`data/worlds/` by default).
+`agent.py fork` validates the seed, wind and ignition gestures before calling the model. It then asks the model once for a rectangle `{x0, y0, x1, y1}` (inclusive, at most 2 cells thick, never on a cell that gets lit) and a sentence saying why. An invalid answer stops the run; there is no retry. The record is saved as `worlds/<UTC time>.json` next to the database (`data/worlds/` by default).
 
 ## Record
 
