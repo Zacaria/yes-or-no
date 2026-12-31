@@ -7,6 +7,7 @@ import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
+
 import agent
 
 STATIC = Path(__file__).resolve().parent / 'static'
@@ -59,7 +60,7 @@ class Public(BaseHTTPRequestHandler):
             if not file.is_file() or file.resolve().parent != STATIC.resolve(): return self.json(404, {'error':'Not found.'})
             content_type = mimetypes.guess_type(name)[0] or 'application/octet-stream'
             self.send(200, file.read_bytes(), content_type, 'no-cache' if name.endswith('.html') else 'max-age=3600')
-        except Exception:
+        except Exception:  # noqa: BLE001 - last resort: log it and answer 500
             traceback.print_exc(file=sys.stderr)
             self.json(500, {'error':'Something went wrong.'})
 
@@ -88,14 +89,14 @@ class Desk(Public):
                 size = int(self.headers.get('Content-Length',''))
                 if size < 0 or size > 20000: raise ValueError()
                 data = json.loads(self.rfile.read(size))
-                if not isinstance(data, dict): raise ValueError()
+                if not isinstance(data, dict): raise ValueError()  # noqa: TRY004 - caught just below, answers 400
             except (ValueError, UnicodeError): return self.json(400, {'error':'Invalid request.'})
             if self.path == '/look':
                 if data: return self.json(400, {'error':'Invalid request.'})
                 look_id = agent.start_look()
                 def run():
                     try: agent.run_look(look_id)
-                    except Exception: traceback.print_exc(file=sys.stderr)
+                    except Exception: traceback.print_exc(file=sys.stderr)  # noqa: BLE001 - background thread: run_look already saved the error
                 threading.Thread(target=run, daemon=True).start()
                 return self.json(202, agent.state(True))
             if self.path == '/decide':
@@ -106,7 +107,7 @@ class Desk(Public):
         except (agent.Busy, agent.Waiting, agent.AlreadyDecided) as exc: self.json(409, {'error':str(exc)})
         except agent.SendError as exc: self.json(502, {'error':str(exc)})
         except (ValueError, TypeError): self.json(400, {'error':'Invalid request.'})
-        except Exception:
+        except Exception:  # noqa: BLE001 - last resort: log it and answer 500
             traceback.print_exc(file=sys.stderr)
             self.json(500, {'error':'Something went wrong.'})
 

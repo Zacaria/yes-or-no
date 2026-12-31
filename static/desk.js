@@ -61,7 +61,7 @@ const NO_ANSWER = 'The Sprite did not answer.';
 
 // --- views ---
 function skeleton(label) {
-  return el('div', { class: 'slip-face sheet skeleton', 'aria-label': label },
+  return el('div', { class: 'slip-face sheet skeleton', role: 'img', 'aria-label': label },
     el('i'), el('i'), el('i'), el('i'), el('i'));
 }
 

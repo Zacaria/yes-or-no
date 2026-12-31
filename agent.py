@@ -10,10 +10,11 @@ import tempfile
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
-import worlds
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
+
+import worlds
 
 ROOT = Path(__file__).resolve().parent
 CONFIG = ROOT / 'config.json'
@@ -27,7 +28,7 @@ class SendError(Exception): pass
 class NoConnector(Exception): pass
 
 def now():
-    return datetime.now(timezone.utc).isoformat(timespec='seconds').replace('+00:00', 'Z')
+    return datetime.now(UTC).isoformat(timespec='seconds').replace('+00:00', 'Z')
 
 def config():
     return json.loads(CONFIG.read_text())
@@ -57,7 +58,7 @@ def init():
         CREATE TABLE IF NOT EXISTS drafts (id INTEGER PRIMARY KEY, at TEXT NOT NULL, source TEXT NOT NULL, title TEXT NOT NULL, url TEXT NOT NULL, why TEXT NOT NULL, issue_title TEXT NOT NULL, issue_body TEXT NOT NULL, status TEXT NOT NULL, decided_at TEXT, comment TEXT, result_url TEXT, issue_number INTEGER, error TEXT);''')
 
 def quiet(text):
-    text = re.sub(r'https://(?:www\.)?github\.com/', 'https://redirect.github.com/', text, flags=re.I)
+    text = re.sub(r'https://(?:www\.)?github\.com/', 'https://redirect.github.com/', text, flags=re.IGNORECASE)
     text = re.sub(r'@(?=[A-Za-z0-9])', '@\u200b', text)
     return re.sub(r'([\w.-]+/[\w.-]+#)(?=\d)', lambda m: m[1] + '\u200b', text)
 
@@ -95,7 +96,7 @@ def source_items(source):
             items.append({'title': row.get('title') or '', 'url': url, 'score': row.get('points' if kind == 'hn' else 'score')})
     else:
         raise ValueError('Unknown source kind')
-    return [dict(item, source=source['name']) for item in items if isinstance(item['url'], str) and re.match(r'^https?://[^/\s]+', item['url'], re.I) and item['title']]
+    return [dict(item, source=source['name']) for item in items if isinstance(item['url'], str) and re.match(r'^https?://[^/\s]+', item['url'], re.IGNORECASE) and item['title']]
 
 def start_look():
     with connect() as db:
@@ -112,7 +113,7 @@ def ask_model(model, system, schema, prompt):
         except (OSError, subprocess.SubprocessError) as exc:
             raise ValueError('The model did not answer. Check that Claude Code is signed in on this machine.') from exc
     result = json.loads(proc.stdout)
-    if not isinstance(result, dict) or not isinstance(result.get('structured_output'), dict): raise ValueError('Invalid model output.')
+    if not isinstance(result, dict) or not isinstance(result.get('structured_output'), dict): raise ValueError('Invalid model output.')  # noqa: TRY004 - bad model data, not a caller's type mistake
     return result['structured_output']
 
 def run_look(look_id):
@@ -125,7 +126,7 @@ def run_look(look_id):
                 rows = source_items(source)
                 counts.append({'name': source['name'], 'count': len(rows)})
                 items.extend(rows)
-            except Exception:
+            except Exception:  # noqa: BLE001 - one broken feed must not stop the others
                 counts.append({'name': source['name'], 'count': None})
         with connect() as db:
             seen = {r[0] for r in db.execute('SELECT url FROM drafts')}
@@ -170,7 +171,7 @@ def fork():
     record.update(why=result['why'],wish=scenario['wish'])
     directory = db_path().parent / 'worlds'
     directory.mkdir(parents=True, exist_ok=True)
-    path = directory / (datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ') + '.json')
+    path = directory / (datetime.now(UTC).strftime('%Y%m%dT%H%M%SZ') + '.json')
     with path.open('x') as f: json.dump(record,f,ensure_ascii=False)
     return path
 
@@ -248,6 +249,6 @@ if __name__ == '__main__':
         else: raise ValueError('Usage: python3 agent.py look|fork')
     except Waiting as exc:
         print(exc)
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - command line: one readable line, then exit 1
         print(str(exc).replace('\n',' '), file=sys.stderr)
         sys.exit(1)

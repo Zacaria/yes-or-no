@@ -28,7 +28,7 @@ function createGate(root, caption) {
 
   // seeded, so a resize does not reshuffle the story
   let seed = 1;
-  const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+  const random = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 
   function blockHeight(count) {
     return 22 + Math.max(1, Math.ceil((count || 0) / PER_ROW)) * PITCH + 12;
@@ -63,7 +63,7 @@ function createGate(root, caption) {
     let y = 4;
     for (let i = 0; i < data.sources.length; i += 2) {
       const pair = data.sources.slice(i, i + 2);
-      pair.forEach((s, j) => sources.push({ ...s, x: 16 + j * Math.floor((W - 24) / 2), y }));
+      pair.forEach((s, j) => { sources.push({ ...s, x: 16 + j * Math.floor((W - 24) / 2), y }); });
       y += Math.max(...pair.map((s) => blockHeight(s.count))) - 2;
     }
     const srcH = Math.max(y, 40);
@@ -215,7 +215,7 @@ function createGate(root, caption) {
       });
       layer('#2F6450', (c, tone) => {
         c.fillStyle = tone(0.8);
-        [[0.58, 74], [0.605, 52], [0.72, 92], [0.745, 62], [0.968, 120], [0.995, 82]].forEach(([p, h]) => pine(c, W * p, belt.y + 6, h));
+        [[0.58, 74], [0.605, 52], [0.72, 92], [0.745, 62], [0.968, 120], [0.995, 82]].forEach(([p, h]) => { pine(c, W * p, belt.y + 6, h); });
       });
       lampGlow(W * 0.885, Math.max(60, belt.y - 226), belt.y, 78);
       // snow under the belt
@@ -235,8 +235,9 @@ function createGate(root, caption) {
       moon(36, belt.y0 + 34);
       layer('#2F6450', (c, tone) => {
         c.fillStyle = tone(0.75);
-        [[18, 0.5, 66], [40, 0.52, 46], [W - 20, 0.44, 80], [W - 44, 0.45, 50]].forEach(([x, p, h]) =>
-          pine(c, x, belt.y0 + (L.pivot.y - belt.y0) * p * 1.6, h));
+        [[18, 0.5, 66], [40, 0.52, 46], [W - 20, 0.44, 80], [W - 44, 0.45, 50]].forEach(([x, p, h]) => {
+          pine(c, x, belt.y0 + (L.pivot.y - belt.y0) * p * 1.6, h);
+        });
       });
       lampGlow(W - 26, L.pivot.y - 250, L.pivot.y - 120, 26);
       layer('#41755F', (c, tone) => {
