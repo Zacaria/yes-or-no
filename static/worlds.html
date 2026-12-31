@@ -23,34 +23,34 @@
   <h1>One fire. Two futures. <em>Do we cut the firebreak?</em></h1>
   <p id="lede"></p>
   <div role="tablist" aria-label="Which fire">
-    <button role="tab" id="t-recorded" aria-controls="panel">The agent&rsquo;s plan</button>
-    <button role="tab" id="t-sandbox" aria-controls="panel">Your own fire</button>
+    <button type="button" role="tab" id="t-recorded" aria-controls="panel">The agent&rsquo;s plan</button>
+    <button type="button" role="tab" id="t-sandbox" aria-controls="panel">Your own fire</button>
   </div>
   <div id="panel" role="tabpanel">
     <div id="stage">
       <canvas id="view"></canvas>
       <div id="fail" hidden>
         <p role="alert">The recording did not load.</p>
-        <button id="retry">Try again</button>
+        <button type="button" id="retry">Try again</button>
       </div>
     </div>
     <div class="act">
       <p id="status" role="status"></p>
       <div class="row">
-        <button id="go" disabled>Strike the match</button>
-        <button id="fresh" hidden>Grow a new forest</button>
+        <button type="button" id="go" disabled>Strike the match</button>
+        <button type="button" id="fresh" hidden>Grow a new forest</button>
       </div>
     </div>
     <div class="cards">
       <section class="card" id="cy">
         <h2>Yes: cut it</h2>
         <dl><dt>Standing</dt><dd data-k="standing"></dd><dt>Burned</dt><dd data-k="burned"></dd><dt>Cut down</dt><dd data-k="cut"></dd></dl>
-        <button id="yes" disabled>Yes, cut the trees</button>
+        <button type="button" id="yes" disabled>Yes, cut the trees</button>
       </section>
       <section class="card" id="cn">
         <h2>No: leave it</h2>
         <dl><dt>Standing</dt><dd data-k="standing"></dd><dt>Burned</dt><dd data-k="burned"></dd><dt>Cut down</dt><dd data-k="cut"></dd></dl>
-        <button id="no" disabled>No, keep every tree</button>
+        <button type="button" id="no" disabled>No, keep every tree</button>
       </section>
     </div>
     <section id="why" hidden>

@@ -83,6 +83,6 @@ if __name__ == '__main__':
         for name, world in record['worlds'].items():
             print(name, *(world[k] for k in ('trees','cut','burned','standing')))
         print('Replay matches.')
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - command line: one readable line, then exit 1
         print(str(exc).replace('\n',' '), file=sys.stderr)
         sys.exit(1)

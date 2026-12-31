@@ -12,12 +12,15 @@ import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from typing import ClassVar
 from unittest.mock import patch
+
 import agent
 import web
 
+
 class Fake(BaseHTTPRequestHandler):
-    posts = []
+    posts: ClassVar[list] = []
     status = 201
     def log_message(self, *args): pass
     def do_GET(self):
@@ -57,13 +60,13 @@ class Tests(unittest.TestCase):
         agent.init()
 
     def req(self, server, path, body=None, headers=None, method=None):
-        url = 'http://127.0.0.1:%s%s' % (server.server_port,path)
+        url = f'http://127.0.0.1:{server.server_port}{path}'
         req = urllib.request.Request(url, data=None if body is None else json.dumps(body).encode(), headers=headers or {}, method=method)
         try:
             with urllib.request.urlopen(req) as r: return r.status, json.loads(r.read())
         except urllib.error.HTTPError as e: return e.code, json.loads(e.read())
 
-    def headers(self): return {'Origin':'http://127.0.0.1:%s' % self.desk.server_port,'Content-Type':'application/json'}
+    def headers(self): return {'Origin':f'http://127.0.0.1:{self.desk.server_port}','Content-Type':'application/json'}
     def decision(self, draft, choice='yes', comment=''):
         return {'id':draft['id'],'choice':choice,'issue_title':draft['issue_title'],'issue_body':draft['issue_body'],'comment':comment}
 
@@ -115,8 +118,8 @@ class Tests(unittest.TestCase):
         self.assertIn('Nothing was sent', agent.state(True)['waiting']['error'])
 
     def test_model_failure_is_readable(self):
-        with patch.dict(os.environ, {'YES_OR_NO_MODEL_CMD':'false'}):
-            with self.assertRaises(ValueError): agent.look()
+        with patch.dict(os.environ, {'YES_OR_NO_MODEL_CMD':'false'}), self.assertRaises(ValueError):
+            agent.look()
         self.assertIn('signed in', agent.state(True)['last_look']['error'])
 
     def test_public_and_desk_guards(self):
@@ -132,7 +135,7 @@ class Tests(unittest.TestCase):
         self.assertEqual(self.req(self.desk,'/state.json',headers={'x-sprite-public-internet':'true'})[0],403)
 
     def test_public_pages_and_recorded_run(self):
-        base = 'http://127.0.0.1:%s' % self.public.server_port
+        base = f'http://127.0.0.1:{self.public.server_port}'
         def get(path):
             with urllib.request.urlopen(base+path) as r: return r.headers['Content-Type'], r.read().decode()
         # the replay needs neither the model nor the database
@@ -151,8 +154,8 @@ class Tests(unittest.TestCase):
         self.assertFalse(self.log.exists())
 
     def test_invalid_selection(self):
-        with patch.dict(os.environ, {'TEST_PICK':'999'}):
-            with self.assertRaises(ValueError): agent.look()
+        with patch.dict(os.environ, {'TEST_PICK':'999'}), self.assertRaises(ValueError):
+            agent.look()
         state=agent.state(True)
         self.assertIsNone(state['waiting']); self.assertIsNotNone(state['last_look']['error'])
 
@@ -176,23 +179,23 @@ class Tests(unittest.TestCase):
         output = {'x0':12,'y0':0,'x1':12,'y1':21,'why':'A break.'}
         env = dict(os.environ, YES_OR_NO_DB=str(root/'fresh'/'db'), TEST_OUTPUT=json.dumps(output))
         app = Path(agent.__file__).parent
-        fork = subprocess.run([sys.executable,str(app/'agent.py'),'fork'], env=env, text=True, capture_output=True)
+        fork = subprocess.run([sys.executable,str(app/'agent.py'),'fork'], env=env, text=True, capture_output=True, check=False)
         self.assertEqual(fork.returncode, 0, fork.stderr)
         path = Path(fork.stdout.splitlines()[-1])
         self.assertFalse((root/'fresh'/'db').exists())
-        replay = subprocess.run([sys.executable,str(app/'worlds.py'),'replay',str(path)], text=True, capture_output=True)
+        replay = subprocess.run([sys.executable,str(app/'worlds.py'),'replay',str(path)], text=True, capture_output=True, check=False)
         self.assertEqual(replay.returncode, 0, replay.stderr)
         self.assertIn('whole 495 0 326 169', replay.stdout)
         self.assertIn('Replay matches.', replay.stdout)
         record = json.loads(path.read_text()); record['rule'] = 2; path.write_text(json.dumps(record))
-        replay = subprocess.run([sys.executable,str(app/'worlds.py'),'replay',str(path)], text=True, capture_output=True)
+        replay = subprocess.run([sys.executable,str(app/'worlds.py'),'replay',str(path)], text=True, capture_output=True, check=False)
         self.assertEqual(replay.returncode, 1)
         self.assertIn('rule', replay.stderr)
 
     def test_fork_invalid_cut_saves_nothing(self):
         output = {'x0':6,'y0':10,'x1':6,'y1':10,'why':'Bad break.'}
-        with patch.dict(os.environ, {'TEST_OUTPUT':json.dumps(output)}):
-            with self.assertRaises(ValueError): agent.fork()
+        with patch.dict(os.environ, {'TEST_OUTPUT':json.dumps(output)}), self.assertRaises(ValueError):
+            agent.fork()
         self.assertFalse((Path(self.tmp.name)/'worlds').exists())
         self.assertEqual(Fake.posts, [])
         self.assertIsNone(agent.state(True)['waiting'])
@@ -219,18 +222,16 @@ class ConnectionTests(unittest.TestCase):
         self.assert_closed(reader)
 
     def test_connect_rolls_back_and_closes(self):
-        with self.assertRaisesRegex(RuntimeError, 'abort'):
-            with agent.connect() as db:
-                db.execute('INSERT INTO looks (at) VALUES (?)', ('test',))
-                raise RuntimeError('abort')
+        with self.assertRaisesRegex(RuntimeError, 'abort'), agent.connect() as db:
+            db.execute('INSERT INTO looks (at) VALUES (?)', ('test',))
+            raise RuntimeError('abort')
         with agent.connect(readonly=True) as reader:
             self.assertEqual(reader.execute('SELECT COUNT(*) FROM looks').fetchone()[0], 0)
         self.assert_closed(db)
 
     def test_readonly_connect_rejects_writes_and_closes(self):
-        with self.assertRaises(sqlite3.OperationalError):
-            with agent.connect(readonly=True) as db:
-                db.execute('INSERT INTO looks (at) VALUES (?)', ('test',))
+        with self.assertRaises(sqlite3.OperationalError), agent.connect(readonly=True) as db:
+            db.execute('INSERT INTO looks (at) VALUES (?)', ('test',))
         self.assert_closed(db)
 
 class WorldsTests(unittest.TestCase):
@@ -244,7 +245,7 @@ class WorldsTests(unittest.TestCase):
         self.assertEqual((whole['trees'], whole['burned'], whole['standing']), (495,326,169))
         self.assertGreaterEqual(whole['burned'], whole['trees'] * .4)
         self.assertNotEqual(whole['burned'], other['burned'])
-        self.assertLessEqual(set(sum(other['fire'], [])), set(sum(whole['fire'], [])))
+        self.assertLessEqual(set().union(*other['fire']), set().union(*whole['fire']))
         self.assertEqual(other['standing'], other['trees']-other['cut']-other['burned'])
 
     def test_committed_example_still_replays(self):
@@ -268,7 +269,7 @@ class WorldsTests(unittest.TestCase):
           subset: a.fire.flat().every((i) => b.fire.flat().includes(i)),
           counts: [a, b].every((w) => countsAt(w, w.fire.length).standing === w.standing),
         }));'''
-        run = subprocess.run(['node','-e',script], input=(root/'docs/example-world.json').read_text(), text=True, capture_output=True)
+        run = subprocess.run(['node','-e',script], input=(root/'docs/example-world.json').read_text(), text=True, capture_output=True, check=False)
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertEqual(json.loads(run.stdout), {
             'cut':{'standing':488,'burned':4,'cut':3}, 'whole':{'standing':169,'burned':326,'cut':0}, 'early':True,

@@ -18,7 +18,7 @@ function makeForest(seed){
 function simulate(grid,seed,ignite,cut){
   const state=new Uint8Array(W*H),age=new Uint8Array(W*H),fire=[]; // state: 1 tree, 2 burning
   let trees=0,felled=0,burned=0;
-  grid.forEach((row,y)=>[...row].forEach((c,x)=>{if(c!=='T')return;trees++;if(inRect(cut,x,y))felled++;else state[y*W+x]=1}));
+  grid.forEach((row,y)=>{[...row].forEach((c,x)=>{if(c!=='T')return;trees++;if(inRect(cut,x,y))felled++;else state[y*W+x]=1})});
   const catchFire=list=>{const got=[];for(const j of list)if(state[j]===1){state[j]=2;got.push(j)}fire.push(got);burned+=got.length};
   if(ignite)catchFire([ignite[1]*W+ignite[0]]);
   while(state.includes(2)){
@@ -38,7 +38,7 @@ function simulate(grid,seed,ignite,cut){
 // The nearest tree that stands in both worlds, as [x, y].
 function snap(grid,x,y,cut){
   let best=null,bd=Infinity;
-  grid.forEach((row,j)=>[...row].forEach((c,i)=>{const d=(i-x)**2+(j-y)**2;if(c==='T'&&!inRect(cut,i,j)&&d<bd){bd=d;best=[i,j]}}));
+  grid.forEach((row,j)=>{[...row].forEach((c,i)=>{const d=(i-x)**2+(j-y)**2;if(c==='T'&&!inRect(cut,i,j)&&d<bd){bd=d;best=[i,j]}})});
   return best;
 }
 
@@ -99,7 +99,7 @@ function load(next){
   maps={};
   for(const k of['yes','no']){
     const base=new Uint8Array(W*H),at=new Int16Array(W*H).fill(-1);
-    next.forest.forEach((row,y)=>[...row].forEach((c,x)=>{base[y*W+x]=c==='~'?WATER:c!=='T'?GROUND:k==='yes'&&inRect(next.cut,x,y)?STUMP:TREE}));
+    next.forest.forEach((row,y)=>{[...row].forEach((c,x)=>{base[y*W+x]=c==='~'?WATER:c!=='T'?GROUND:k==='yes'&&inRect(next.cut,x,y)?STUMP:TREE})});
     next.worlds[WORLD[k]].fire.forEach((cells,t)=>{for(const i of cells)at[i]=t});
     maps[k]={base,at};
   }
@@ -144,7 +144,8 @@ function ui(){
 
 /* ---------- layout and drawing ---------- */
 function layout(){
-  const cw=width=stage.clientWidth,narrow=cw<700,ratio=ISO.h/ISO.w,top=26,gap=18;
+  width=stage.clientWidth;
+  const cw=width,narrow=cw<700,ratio=ISO.h/ISO.w,top=26,gap=18;
   // wide screens: the height cap keeps the cards in the first screen
   const w=narrow?cw*.8:Math.min((cw-gap)/2,Math.max(220,innerHeight*.43)/ratio),h=w*ratio;
   const ch=Math.round(narrow?top*2+h*2+gap:top+h+40),x0=narrow?(cw-w)/2:(cw-w*2-gap)/2;
