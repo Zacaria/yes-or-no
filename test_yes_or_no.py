@@ -140,7 +140,9 @@ class Tests(unittest.TestCase):
             with urllib.request.urlopen(base+path) as r: return r.headers['Content-Type'], r.read().decode()
         # the replay needs neither the model nor the database
         with patch.object(agent,'connect',side_effect=AssertionError('database opened')), patch.object(agent,'ask_model',side_effect=AssertionError('model called')):
-            self.assertIn('/static/worlds.js', get('/')[1])
+            home = get('/')[1]
+            self.assertIn('/static/worlds.js', home)
+            self.assertIn('href="https://github.com/a/b">Read the code', home)
             self.assertIn('/static/gate.js', get('/morning')[1])
             kind, body = get('/world.json')
         self.assertEqual(kind,'application/json')
