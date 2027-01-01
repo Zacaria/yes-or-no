@@ -21,6 +21,7 @@ CONFIG = ROOT / 'config.json'
 UA = 'Yes-or-No/1.0'
 UNCERTAIN = 'GitHub may have created it anyway; check the inbox before saying yes again.'
 
+class DecisionError(ValueError): pass
 class Busy(Exception): pass
 class Waiting(Exception): pass
 class AlreadyDecided(Exception): pass
@@ -203,12 +204,24 @@ def gateway():
     raise NoConnector('The GitHub connector is not available. Nothing was sent.')
 
 def decide(id, choice, issue_title, issue_body, comment):
-    if type(id) is not int or choice not in ('yes','no') or not all(isinstance(x,str) for x in (issue_title,issue_body,comment)) or not issue_title.strip() or not issue_body.strip() or len(issue_title)>120 or len(issue_body)>5000 or len(comment)>500:
+    if type(id) is not int or choice not in ('yes','no') or not all(isinstance(x,str) for x in (issue_title,issue_body,comment)):
         raise ValueError('Invalid decision.')
-    issue_title, issue_body = quiet(issue_title.strip()), quiet(issue_body.strip())
-    if len(issue_title) > 120 or len(issue_body) > 4000: raise ValueError('Invalid decision.')
+    if len(comment) > 500:
+        raise DecisionError('Comment must be at most 500 characters.')
+    if choice == 'yes':
+        if not issue_title.strip(): raise DecisionError('Issue title is required.')
+        if not issue_body.strip(): raise DecisionError('Issue text is required.')
+        title, body = quiet(issue_title.strip()), quiet(issue_body.strip())
+        if len(issue_title) > 120 or len(title) > 120:
+            raise DecisionError('Issue title must be at most 120 characters.')
+        if len(issue_body) > 5000 or len(body) > 4000:
+            raise DecisionError('Issue text must be at most 4000 characters after link rewriting.')
+        issue_title, issue_body = title, body
     with connect() as db:
-        result = db.execute("UPDATE drafts SET status=?,issue_title=?,issue_body=?,comment=?,decided_at=?,error=NULL WHERE id=? AND status='waiting'", ('sending' if choice == 'yes' else 'no',issue_title,issue_body,comment,now(),id))
+        if choice == 'no':
+            result = db.execute("UPDATE drafts SET status='no',comment=?,decided_at=?,error=NULL WHERE id=? AND status='waiting'", (comment,now(),id))
+        else:
+            result = db.execute("UPDATE drafts SET status='sending',issue_title=?,issue_body=?,comment=?,decided_at=?,error=NULL WHERE id=? AND status='waiting'", (issue_title,issue_body,comment,now(),id))
         if not result.rowcount: raise AlreadyDecided('This draft was already decided.')
     if choice == 'no': return
     try:

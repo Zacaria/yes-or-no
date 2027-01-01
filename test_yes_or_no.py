@@ -85,6 +85,26 @@ class Tests(unittest.TestCase):
         self.assertEqual(state['history'][0]['choice'],'yes')
         self.assertEqual(state['history'][0]['result_url'],'https://github.com/a/b/issues/1')
 
+    def test_decision_errors_and_dropping_an_edited_draft(self):
+        answer = {'pick':0, 'why':'Useful', 'issue_title':'Try this', 'issue_body':'Details'}
+        with patch.object(agent, 'ask_model', return_value=answer):
+            agent.look()
+        draft = agent.state(True)['waiting']
+        for field, value, message in [
+            ('issue_title', ' ', 'Issue title is required.'),
+            ('issue_body', '', 'Issue text is required.'),
+            ('issue_title', 'a' * 121, 'Issue title must be at most 120 characters.'),
+            ('issue_body', 'https://github.com/' + 'a' * 3981, 'Issue text must be at most 4000 characters after link rewriting.'),
+            ('comment', 'a' * 501, 'Comment must be at most 500 characters.'),
+        ]:
+            data = {**self.decision(draft), field: value}
+            self.assertEqual(self.req(self.desk, '/decide', data, self.headers()), (400, {'error':message}))
+        data = dict(self.decision(draft, 'no'), issue_title='', issue_body='x' * 5001)
+        status, state = self.req(self.desk, '/decide', data, self.headers())
+        self.assertEqual(status, 200)
+        self.assertEqual(state['history'][0]['issue_title'], draft['issue_title'])
+        self.assertEqual(Fake.posts, [])
+
     def test_no_and_feedback(self):
         agent.look(); draft=agent.state(True)['waiting']
         self.assertEqual(self.req(self.desk,'/decide',self.decision(draft,'no','too theoretical'),self.headers())[0],200)

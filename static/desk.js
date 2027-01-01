@@ -77,6 +77,13 @@ function draftView(state) {
   const comment = el('textarea', { id: 'comment', rows: '2', 'aria-describedby': 'comment-hint' });
   title.value = w.issue_title || '';
   body.value = w.issue_body || '';
+  function counter(field, limit) {
+    const count = el('span', { class: 'hint' });
+    const update = () => { count.textContent = ` (${Array.from(field.value).length}/${limit})`; };
+    field.addEventListener('input', update);
+    update();
+    return count;
+  }
   const yes = el('button', { type: 'button', class: 'yes-btn' }, el('span', { 'aria-hidden': 'true', text: '\u2191' }), 'Yes, open the issue');
   const no = el('button', { type: 'button', class: 'no-btn' }, el('span', { 'aria-hidden': 'true', text: '\u00d7' }), 'No, drop it');
   const warning = w.error || (state.last_look && state.last_look.error);
@@ -85,10 +92,10 @@ function draftView(state) {
     el('p', { class: 'slip-meta', text: [w.source, day(w.at)].filter(Boolean).join(', ') }),
     el('p', {}, link(w.url, w.title, 'kept')),
     el('p', { text: w.why }),
-    el('label', { for: 'title', text: 'Issue title' }), title,
-    el('label', { for: 'body', text: 'Issue text' }), body,
+    el('label', { for: 'title' }, 'Issue title', counter(title, 120)), title,
+    el('label', { for: 'body' }, 'Issue text', counter(body, 4000)), body,
     el('p', { class: 'hint', id: 'body-hint', text: 'Posted exactly like this in ' + inboxRepo(state.inbox_url) }),
-    el('label', { for: 'comment', text: 'Comment (optional)' }), comment,
+    el('label', { for: 'comment' }, 'Comment (optional)', counter(comment, 500)), comment,
     el('p', { class: 'hint', id: 'comment-hint', text: 'Private. The agent reads it before its next pick.' }),
     el('p', { class: 'hint', text: 'Yes opens an issue; it installs or runs nothing. No creates no issue and records your answer.' }),
     el('div', { class: 'actions' }, yes, no));

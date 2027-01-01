@@ -110,6 +110,7 @@ class Desk(Public):
                 return self.json(200, agent.state(True))
             return self.json(404, {'error':'Not found.'})
         except (agent.Busy, agent.Waiting, agent.AlreadyDecided) as exc: self.json(409, {'error':str(exc)})
+        except agent.DecisionError as exc: self.json(400, {'error':str(exc)})
         except agent.SendError as exc: self.json(502, {'error':str(exc)})
         except (ValueError, TypeError): self.json(400, {'error':'Invalid request.'})
         except Exception:  # noqa: BLE001 - last resort: log it and answer 500
