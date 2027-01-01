@@ -10,6 +10,7 @@
   box-sizing: border-box;
 }
 [hidden] {
+  /* biome-ignore lint/complexity/noImportantStyles: [hidden] must beat any display rule */
   display: none !important;
 }
 body {
@@ -114,6 +115,7 @@ canvas:focus-visible {
 #stage {
   position: relative;
 }
+/* biome-ignore lint/style/noDescendingSpecificity: the two selectors match different elements */
 canvas {
   display: block;
   width: 100%;
