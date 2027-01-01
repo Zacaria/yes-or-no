@@ -19,6 +19,7 @@ const BAYER = (() => {
   return m.map((row) => row.map((v) => (v + 0.5) / 64));
 })();
 
+// biome-ignore lint/correctness/noUnusedVariables: global, called from the other page scripts
 function sizeCanvas(canvas, cssW, cssH) {
   canvas.width = Math.ceil(cssW / PX);
   canvas.height = Math.ceil(cssH / PX);
@@ -30,6 +31,7 @@ function sizeCanvas(canvas, cssW, cssH) {
 }
 
 // paint() draws in CSS px; opacity is the tone. The result is one flat colour, dithered.
+// biome-ignore lint/correctness/noUnusedVariables: global, called from the other page scripts
 function ditherLayer(cssW, cssH, hex, paint) {
   const canvas = document.createElement('canvas');
   canvas.width = Math.ceil(cssW / PX);
@@ -50,6 +52,7 @@ function ditherLayer(cssW, cssH, hex, paint) {
 }
 
 // A level-crossing barrier. (x, y) is the pivot in CSS px, the arm points left, angle 0 = down (closed).
+// biome-ignore lint/correctness/noUnusedVariables: global, called from the other page scripts
 function drawBarrier(ctx, { x, y, len, angle, ground }) {
   const X = Math.round(x / PX);
   const Y = Math.round(y / PX);
@@ -126,12 +129,14 @@ function drawBarrier(ctx, { x, y, len, angle, ground }) {
 }
 
 // Closing: gravity, then a small damped bounce. tau is seconds since the arm started down.
+// biome-ignore lint/correctness/noUnusedVariables: global, called from the other page scripts
 function barrierFall(tau, top = 1.43) {
   if (tau < 1.1) return top * (1 - (tau / 1.1) ** 2);
   const b = tau - 1.1;
   return 0.11 * Math.exp(-3.5 * b) * Math.abs(Math.sin(b * Math.PI * 2.4));
 }
 
+// biome-ignore lint/correctness/noUnusedVariables: global, called from the other page scripts
 const ease = (u) => {
   const v = Math.min(1, Math.max(0, u));
   return v < 0.5 ? 2 * v * v : 1 - 2 * (1 - v) * (1 - v);

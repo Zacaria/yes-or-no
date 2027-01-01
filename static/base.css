@@ -51,6 +51,7 @@ body {
   font: 400 17px / 1.5 var(--sans);
 }
 [hidden] {
+  /* biome-ignore lint/complexity/noImportantStyles: [hidden] must beat any display rule */
   display: none !important;
 }
 h1,
@@ -199,6 +200,7 @@ pre {
   gap: 10px;
   color: var(--line);
 }
+/* biome-ignore lint/style/noDescendingSpecificity: the two selectors match different elements */
 .skeleton.rows i {
   height: 58px;
 }

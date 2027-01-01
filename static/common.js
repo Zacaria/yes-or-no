@@ -1,5 +1,6 @@
 'use strict';
 // Everything in state.json is untrusted: text goes through textContent, links through safeHref.
+// biome-ignore lint/correctness/noUnusedVariables: global, called from the other page scripts
 const $ = (sel, root = document) => root.querySelector(sel);
 
 function el(tag, attrs, ...kids) {
@@ -22,6 +23,7 @@ function safeHref(url) {
   }
 }
 
+// biome-ignore lint/correctness/noUnusedVariables: global, called from the other page scripts
 function link(url, text, cls) {
   const href = safeHref(url);
   return href
@@ -29,6 +31,7 @@ function link(url, text, cls) {
     : el('span', { class: cls, text });
 }
 
+// biome-ignore lint/correctness/noUnusedVariables: global, called from the other page scripts
 function day(iso) {
   const date = new Date(iso);
   return iso && !Number.isNaN(date.getTime())
@@ -36,6 +39,7 @@ function day(iso) {
     : '';
 }
 
+// biome-ignore lint/correctness/noUnusedVariables: global, called from the other page scripts
 async function getState() {
   const res = await fetch('/state.json', { cache: 'no-store', signal: AbortSignal.timeout(20000) });
   if (!res.ok) throw new Error('state ' + res.status);
@@ -45,6 +49,7 @@ async function getState() {
 }
 
 // No polling: a visitor must not keep the Sprite awake. Refetch only when the tab comes back.
+// biome-ignore lint/correctness/noUnusedVariables: global, called from the other page scripts
 function onReturn(fn) {
   let seen = Date.now();
   document.addEventListener('visibilitychange', () => {

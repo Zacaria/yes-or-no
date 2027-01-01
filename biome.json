@@ -10,5 +10,11 @@
   },
   "javascript": { "formatter": { "quoteStyle": "single" } },
   "html": { "formatter": { "enabled": false } },
-  "assist": { "enabled": false }
+  "assist": { "enabled": false },
+  "overrides": [
+    {
+      "includes": ["static/*.js"],
+      "linter": { "rules": { "suspicious": { "noRedundantUseStrict": "off" } } }
+    }
+  ]
 }

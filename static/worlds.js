@@ -490,7 +490,7 @@ function plate(text, x, y, c) {
   ctx.fillStyle = '#e6e4de';
   ctx.fillText(text, x + 20, y + 16);
 }
-function cutMarker(k, r) {
+function cutMarker(r) {
   // before the strike, names the dotted rectangle
   const [px, py] = ISO.pos(record.cut.x0 - 0.5, record.cut.y0 - 0.5),
     x = r.x + (px / ISO.w) * r.w,
@@ -563,7 +563,7 @@ function draw(now) {
         r.y - 25,
         COLOR[k],
       );
-      if (tick < 0) cutMarker(k, r);
+      if (tick < 0) cutMarker(r);
     }
   } else {
     const other = choice === 'yes' ? 'no' : 'yes',

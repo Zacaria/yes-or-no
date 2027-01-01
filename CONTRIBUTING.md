@@ -15,11 +15,16 @@ Every pull request runs the tests and checks its title, each commit message, the
 
 ```sh
 uvx ruff@0.17.8 check .
-npx --yes @biomejs/biome@2.6.12 lint .
+uvx ruff@0.17.8 format --check .
+npx --yes @biomejs/biome@2.6.12 ci --error-on-warnings .
 uvx --from actionlint-py==1.7.12.25 actionlint
 ```
 
-Optional: install [lefthook](https://lefthook.dev/) and run `lefthook install` once in your clone. It then checks the message and the staged files on each commit, and all the code on each push.
+A warning fails these checks. To format the code, run `uvx ruff@0.17.8 format .` and `npx --yes @biomejs/biome@2.6.12 format --write .`.
+
+The same checks run on every push to `main`.
+
+Optional: install [lefthook](https://lefthook.dev/) and run `lefthook install` once in your clone. It then checks the message on each commit, formats and checks the staged files, and checks all the code on each push.
 
 ## Releases
 

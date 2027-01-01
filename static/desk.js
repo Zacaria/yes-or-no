@@ -105,7 +105,7 @@ function draftView(state) {
     el('span', { 'aria-hidden': 'true', text: '\u00d7' }),
     'No, drop it',
   );
-  const warning = w.error || (state.last_look && state.last_look.error);
+  const warning = w.error || state.last_look?.error;
   const form = el(
     'form',
     { class: 'slip-face sheet' },
@@ -216,7 +216,7 @@ function emptyView(state) {
     }
     button.disabled = false;
   });
-  const error = state.last_look && state.last_look.error;
+  const error = state.last_look?.error;
   return el(
     'section',
     { class: 'nothing' },

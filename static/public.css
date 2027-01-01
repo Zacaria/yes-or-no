@@ -168,6 +168,7 @@ h1 b {
   transform: translateX(-50%);
   align-items: center;
 }
+/* biome-ignore lint/style/noDescendingSpecificity: the two selectors match different elements */
 .g-note b {
   font-size: 16px;
   font-weight: 900;
@@ -278,19 +279,18 @@ details ul {
 .why canvas {
   image-rendering: pixelated;
 }
+/* biome-ignore lint/style/noDescendingSpecificity: the two selectors match different elements */
 .why b {
   display: block;
   font-weight: 900;
   font-size: 20px;
   line-height: 1.2;
   margin-bottom: 4px;
+  color: var(--paper);
 }
 .why p {
   color: var(--frost);
   max-width: 26em;
-}
-.why b {
-  color: var(--paper);
 }
 @media (min-width: 820px) {
   .why {
@@ -308,6 +308,7 @@ footer {
   padding-bottom: 32px;
   font-size: 15px;
 }
+/* biome-ignore-start lint/style/noDescendingSpecificity: the footer is not the header .top nor the gate .g-src */
 footer a,
 footer span {
   padding: 10px 0;
@@ -319,6 +320,7 @@ footer span {
   color: var(--frost);
   margin-left: auto;
 }
+/* biome-ignore-end lint/style/noDescendingSpecificity: footer */
 
 @media (max-width: 759px) {
   .gate {

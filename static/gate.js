@@ -1,6 +1,7 @@
 'use strict';
 // The gate: one dot per link read in the last look, one slip for the waiting draft, a barrier that
 // only rises for a yes. Wide screens run left to right, phones top to bottom.
+// biome-ignore lint/correctness/noUnusedVariables: global, called from the other page scripts
 function createGate(root, caption) {
   const bgCanvas = $('.g-bg', root);
   const fgCanvas = $('.g-fg', root);
@@ -629,7 +630,7 @@ function createGate(root, caption) {
     const look = state.last_look;
     data = {
       // shortcut: at most 200 dots per source (feeds return 10 to 40), shrink the pitch if one grows past that
-      sources: ((look && look.sources) || []).map((s) => ({
+      sources: (look?.sources || []).map((s) => ({
         name: String(s.name),
         count: s.count == null ? null : Math.min(200, Math.max(0, s.count | 0)),
       })),
@@ -639,12 +640,7 @@ function createGate(root, caption) {
       replay: state.history.find((h) => h.choice === 'yes') || null,
       sent: state.history.filter((h) => h.choice === 'yes').length,
     };
-    const next = JSON.stringify([
-      data.loaded,
-      data.sources,
-      data.waiting && data.waiting.id,
-      data.sent,
-    ]);
+    const next = JSON.stringify([data.loaded, data.sources, data.waiting?.id, data.sent]);
     if (next !== signature) {
       signature = next;
       time = 0;
