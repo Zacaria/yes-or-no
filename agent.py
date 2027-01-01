@@ -108,10 +108,13 @@ def source_error(exc):
     if isinstance(exc, ValueError): return 'Invalid URL or feed data'
     return type(exc).__name__
 
+def look_running(db):
+    return db.execute("SELECT 1 FROM looks WHERE finished_at IS NULL AND at > strftime('%Y-%m-%dT%H:%M:%SZ','now','-10 minutes')").fetchone() is not None
+
 def start_look():
     with connect() as db:
         db.execute('BEGIN IMMEDIATE')
-        if db.execute("SELECT 1 FROM looks WHERE finished_at IS NULL AND at > strftime('%Y-%m-%dT%H:%M:%SZ','now','-10 minutes')").fetchone(): raise Busy('A look is already running.')
+        if look_running(db): raise Busy('A look is already running.')
         if db.execute("SELECT 1 FROM drafts WHERE status IN ('waiting','sending')").fetchone(): raise Waiting('A draft is already waiting.')
         return db.execute('INSERT INTO looks(at) VALUES(?)', (now(),)).lastrowid
 
@@ -227,7 +230,7 @@ def decide(id, choice, issue_title, issue_body, comment):
 def state(private=False):
     cfg = config()
     with connect(readonly=not private) as db:
-        looking = db.execute('SELECT 1 FROM looks WHERE finished_at IS NULL').fetchone()
+        looking = look_running(db)
         lookrow = db.execute('SELECT * FROM looks WHERE finished_at IS NOT NULL ORDER BY id DESC LIMIT 1').fetchone()
         draft = db.execute("SELECT * FROM drafts WHERE status IN ('waiting','sending') ORDER BY id DESC LIMIT 1").fetchone()
         rows = db.execute("SELECT * FROM drafts WHERE status IN ('yes','no') ORDER BY decided_at DESC,id DESC LIMIT 20").fetchall()
@@ -241,7 +244,7 @@ def state(private=False):
         item['choice'] = row['status']
         if private: item['comment'] = row['comment']
         history.append(item)
-    return {'code_url':'https://github.com/' + cfg['code_repo'],'inbox_url':'https://github.com/' + cfg['inbox_repo'] + '/issues','looking': bool(looking), 'last_look':last, 'waiting':waiting, 'history':history}
+    return {'code_url':'https://github.com/' + cfg['code_repo'],'inbox_url':'https://github.com/' + cfg['inbox_repo'] + '/issues','looking': looking, 'last_look':last, 'waiting':waiting, 'history':history}
 
 def recover():
     with connect() as db:

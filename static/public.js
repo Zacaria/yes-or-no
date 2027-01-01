@@ -72,6 +72,9 @@ async function load() {
   try {
     render(await getState());
     loaded = true;
+    $('#failed').hidden = true;
+    $('#caption').hidden = false;
+    $('#waiting').hidden = $('#answered').hidden = false;
   } catch (error) {
     console.warn(error);
     if (loaded) return; // keep what is already on screen
