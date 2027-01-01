@@ -57,9 +57,9 @@ class Public(BaseHTTPRequestHandler):
                 name = path[len('/static/'):]
                 if not name or '/' in name or '\\' in name or name in ('.','..') or '%' in name or (not self.private and name == 'desk.html'): return self.json(404, {'error':'Not found.'})
             else: return self.json(404, {'error':'Not found.'})
-            file = STATIC / name
-            if not file.is_file() or file.resolve().parent != STATIC.resolve(): return self.json(404, {'error':'Not found.'})
-            content_type = mimetypes.guess_type(name)[0] or 'application/octet-stream'
+            file = {f.name: f for f in STATIC.iterdir()}.get(name)  # the path never comes from the request
+            if not file or not file.is_file() or file.resolve().parent != STATIC.resolve(): return self.json(404, {'error':'Not found.'})
+            content_type = mimetypes.guess_type(file.name)[0] or 'application/octet-stream'
             data = file.read_bytes()
             if name == 'worlds.html':
                 repo = html.escape(agent.config()['code_repo'])
