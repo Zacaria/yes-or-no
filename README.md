@@ -23,11 +23,11 @@ You need a Fly.io account, [flyctl](https://fly.io/docs/flyctl/install/) 0.5.34 
 4. Create a [fine-grained GitHub token](https://github.com/settings/personal-access-tokens/new) limited to the inbox repository, with the single permission **Issues: read and write**.
 5. In the Fly.io dashboard, open **Connectors**, add a **Custom API** and grant it to Sprites whose name starts with `yes-or-no`:
 
-   | Field | Value |
-   |---|---|
-   | Name | `yes-or-no-github` |
-   | Base URL | `https://api.github.com` |
-   | Token | the one from step 4, sent as `Authorization: Bearer` |
+   | Field    | Value                                                |
+   | -------- | ---------------------------------------------------- |
+   | Name     | `yes-or-no-github`                                   |
+   | Base URL | `https://api.github.com`                             |
+   | Token    | the one from step 4, sent as `Authorization: Bearer` |
 
 The token goes in the dashboard, never on the Sprite. Run `./deploy.sh` again to update.
 

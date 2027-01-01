@@ -1,14 +1,35 @@
 {
   "about_me": "Solo developer in France. Builds web apps, small tools and coding agents. Likes things that can be tried in under an hour. Not interested in funding news, politics or drama.",
   "sources": [
-    {"name": "Hacker News", "kind": "hn", "url": "https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=40"},
-    {"name": "Lobsters", "kind": "lobsters", "url": "https://lobste.rs/hottest.json"},
-    {"name": "flyctl releases", "kind": "atom", "url": "https://github.com/superfly/flyctl/releases.atom"},
-    {"name": "Claude Code releases", "kind": "atom", "url": "https://github.com/anthropics/claude-code/releases.atom"},
-    {"name": "uv releases", "kind": "atom", "url": "https://github.com/astral-sh/uv/releases.atom"}
+    {
+      "name": "Hacker News",
+      "kind": "hn",
+      "url": "https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=40"
+    },
+    { "name": "Lobsters", "kind": "lobsters", "url": "https://lobste.rs/hottest.json" },
+    {
+      "name": "flyctl releases",
+      "kind": "atom",
+      "url": "https://github.com/superfly/flyctl/releases.atom"
+    },
+    {
+      "name": "Claude Code releases",
+      "kind": "atom",
+      "url": "https://github.com/anthropics/claude-code/releases.atom"
+    },
+    {
+      "name": "uv releases",
+      "kind": "atom",
+      "url": "https://github.com/astral-sh/uv/releases.atom"
+    }
   ],
   "inbox_repo": "Zacaria/yes-or-no-inbox",
   "code_repo": "Zacaria/yes-or-no",
   "model": "sonnet",
-  "forest": {"seed": 7, "wind": "E", "gestures": [{"tick": 0, "ignite": [6, 10]}], "wish": "Keep as many trees standing as you can, and cut as few as possible for the firebreak."}
+  "forest": {
+    "seed": 7,
+    "wind": "E",
+    "gestures": [{ "tick": 0, "ignite": [6, 10] }],
+    "wish": "Keep as many trees standing as you can, and cut as few as possible for the firebreak."
+  }
 }
