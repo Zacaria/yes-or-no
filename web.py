@@ -1,3 +1,4 @@
+import html
 import json
 import mimetypes
 import os
@@ -59,7 +60,11 @@ class Public(BaseHTTPRequestHandler):
             file = STATIC / name
             if not file.is_file() or file.resolve().parent != STATIC.resolve(): return self.json(404, {'error':'Not found.'})
             content_type = mimetypes.guess_type(name)[0] or 'application/octet-stream'
-            self.send(200, file.read_bytes(), content_type, 'no-cache' if name.endswith('.html') else 'max-age=3600')
+            data = file.read_bytes()
+            if name == 'worlds.html':
+                repo = html.escape(agent.config()['code_repo'])
+                data = data.replace(b'{{code_repo}}', repo.encode())
+            self.send(200, data, content_type, 'no-cache' if name.endswith('.html') else 'max-age=3600')
         except Exception:  # noqa: BLE001 - last resort: log it and answer 500
             traceback.print_exc(file=sys.stderr)
             self.json(500, {'error':'Something went wrong.'})

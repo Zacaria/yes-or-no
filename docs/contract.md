@@ -16,7 +16,7 @@ Only `agent.decide()` calls the connector, and only for a draft whose status is 
 
 | Address | What it shows | What it reads |
 |---|---|---|
-| `/` | the recorded forest run on two islands, and a sandbox | `/world.json` only |
+| `/` | the recorded forest run on two islands, and a sandbox | `code_repo` from config for the code link, then `/world.json` only |
 | `/morning` | the draft that waits and the past answers | `/state.json` |
 | `/world.json` | `docs/example-world.json`, as committed | nothing else |
 
