@@ -11,6 +11,7 @@ import unittest
 import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from io import StringIO
 from pathlib import Path
 from typing import ClassVar
 from unittest.mock import patch
@@ -121,6 +122,26 @@ class Tests(unittest.TestCase):
         with patch.dict(os.environ, {'YES_OR_NO_MODEL_CMD':'false'}), self.assertRaises(ValueError):
             agent.look()
         self.assertIn('signed in', agent.state(True)['last_look']['error'])
+
+    def test_bad_sources_do_not_hide_good_ones(self):
+        cfg = agent.config()
+        cfg['sources'][:0] = [
+            {'name':'Releases', 'kind':'atom', 'url':'data:text/xml,<feed>'},
+            {'name':'Private\nfeed', 'kind':'hn', 'url':'bad?token=secret'},
+        ]
+        self.cfg.write_text(json.dumps(cfg))
+        with patch('sys.stderr', new_callable=StringIO) as errors:
+            agent.look()
+        self.assertEqual(errors.getvalue().splitlines(), [
+            "'Releases': Invalid XML",
+            "'Private\\nfeed': Invalid URL or feed data",
+        ])
+        _, state = self.req(self.public, '/state.json')
+        self.assertEqual(state['last_look']['sources'], [
+            {'name':'Releases','count':None}, {'name':'Private\nfeed','count':None}, {'name':'News','count':2},
+        ])
+        self.assertNotIn('error', state['last_look'])
+        self.assertEqual(state['waiting']['source'], 'News')
 
     def test_public_and_desk_guards(self):
         agent.look(); draft=agent.state(True)['waiting']
@@ -264,6 +285,19 @@ class Tests(unittest.TestCase):
         self.assertFalse((Path(self.tmp.name)/'worlds').exists())
         self.assertEqual(Fake.posts, [])
         self.assertIsNone(agent.state(True)['waiting'])
+
+class SourceTests(unittest.TestCase):
+    def test_unknown_kind_reported_before_fetch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in ('agent.py', 'worlds.py'):
+                shutil.copy(Path(agent.__file__).parent / name, root)
+            source = {'name':'News','kind':'rss','url':'bad?token=secret'}
+            (root/'config.json').write_text(json.dumps({'sources':[source]}))
+            env = dict(os.environ, YES_OR_NO_DB=str(root/'db'))
+            result = subprocess.run([sys.executable, 'agent.py', 'look'], cwd=root, env=env, text=True, capture_output=True, check=False)
+            self.assertEqual(result.returncode, 1)
+            self.assertEqual(result.stderr.splitlines(), ["'News': Unknown source kind", 'All sources failed.'])
 
 class ConnectionTests(unittest.TestCase):
     def setUp(self):

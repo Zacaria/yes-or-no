@@ -26,6 +26,7 @@ class Waiting(Exception): pass
 class AlreadyDecided(Exception): pass
 class SendError(Exception): pass
 class NoConnector(Exception): pass
+class SourceError(ValueError): pass
 
 def now():
     return datetime.now(UTC).isoformat(timespec='seconds').replace('+00:00', 'Z')
@@ -70,12 +71,14 @@ def request(url, data=None):
     with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=headers), timeout=15) as response:
         payload = response.read(5 * 1024 * 1024 + 1)
         if len(payload) > 5 * 1024 * 1024:
-            raise ValueError('Response too large')
+            raise SourceError('Response too large')
         return response.status, payload
 
 def source_items(source):
-    _, raw = request(source['url'])
     kind = source['kind']
+    if kind not in ('atom', 'hn', 'lobsters'):
+        raise SourceError('Unknown source kind')
+    _, raw = request(source['url'])
     items = []
     if kind == 'atom':
         root = ET.fromstring(raw)
@@ -88,15 +91,22 @@ def source_items(source):
             extract = '' if content is None else ''.join(content.itertext())
             extract = html.unescape(re.sub(r'<[^>]+>', ' ', extract))[:300]
             items.append({'title': source['name'] + ': ' + (entry.findtext('a:title', default='', namespaces=ns)), 'url': link.get('href', '') if link is not None else '', 'extract': extract})
-    elif kind in ('hn', 'lobsters'):
+    else:
         rows = json.loads(raw)
         if kind == 'hn': rows = rows['hits']
         for row in rows:
             url = row.get('url') or (('https://news.ycombinator.com/item?id=' + str(row['objectID'])) if kind == 'hn' and row.get('objectID') else row.get('comments_url', ''))
             items.append({'title': row.get('title') or '', 'url': url, 'score': row.get('points' if kind == 'hn' else 'score')})
-    else:
-        raise ValueError('Unknown source kind')
     return [dict(item, source=source['name']) for item in items if isinstance(item['url'], str) and re.match(r'^https?://[^/\s]+', item['url'], re.IGNORECASE) and item['title']]
+
+def source_error(exc):
+    if isinstance(exc, SourceError): return str(exc)
+    if isinstance(exc, urllib.error.HTTPError): return f'HTTP {exc.code}'
+    if isinstance(exc, urllib.error.URLError): return 'Could not open URL'
+    if isinstance(exc, ET.ParseError): return 'Invalid XML'
+    if isinstance(exc, json.JSONDecodeError): return 'Invalid JSON'
+    if isinstance(exc, ValueError): return 'Invalid URL or feed data'
+    return type(exc).__name__
 
 def look_running(db):
     return db.execute("SELECT 1 FROM looks WHERE finished_at IS NULL AND at > strftime('%Y-%m-%dT%H:%M:%SZ','now','-10 minutes')").fetchone() is not None
@@ -129,7 +139,8 @@ def run_look(look_id):
                 rows = source_items(source)
                 counts.append({'name': source['name'], 'count': len(rows)})
                 items.extend(rows)
-            except Exception:  # noqa: BLE001 - one broken feed must not stop the others
+            except Exception as exc:  # noqa: BLE001 - one broken feed must not stop the others
+                print(f"{source['name']!r}: {source_error(exc)}", file=sys.stderr)
                 counts.append({'name': source['name'], 'count': None})
         with connect() as db:
             seen = {r[0] for r in db.execute('SELECT url FROM drafts')}
