@@ -88,7 +88,7 @@ def init():
 def quiet(text):
     text = re.sub(r"https://(?:www\.)?github\.com/", "https://redirect.github.com/", text, flags=re.IGNORECASE)
     text = re.sub(r"@(?=[A-Za-z0-9])", "@\u200b", text)
-    return re.sub(r"([\w.-]+/[\w.-]+#)(?=\d)", lambda m: m[1] + "\u200b", text)
+    return re.sub(r"([\w.-]/[\w.-]+#)(?=\d)", lambda m: m[1] + "\u200b", text)
 
 
 def request(url, data=None):
