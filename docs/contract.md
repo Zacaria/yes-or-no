@@ -2,23 +2,23 @@
 
 Python 3 standard library only. No dependency, no build step.
 
-| Process | Port | Who can open it | What it can do |
-|---|---|---|---|
-| `python3 web.py public` | 8080 | anyone | `GET` and `HEAD` only, opens the database read-only |
-| `python3 web.py desk` | 3000 | Fly.io signs the owner in before the request arrives | read, decide, look again |
-| `python3 agent.py look` | none | started by a daily Sprites automation, or by the desk | read the sources, ask the model, save one draft |
-| `python3 agent.py fork` | none | started by the owner, from a shell | ask the model where to cut, simulate both forests, save one file |
+| Process                 | Port | Who can open it                                       | What it can do                                                   |
+| ----------------------- | ---- | ----------------------------------------------------- | ---------------------------------------------------------------- |
+| `python3 web.py public` | 8080 | anyone                                                | `GET` and `HEAD` only, opens the database read-only              |
+| `python3 web.py desk`   | 3000 | Fly.io signs the owner in before the request arrives  | read, decide, look again                                         |
+| `python3 agent.py look` | none | started by a daily Sprites automation, or by the desk | read the sources, ask the model, save one draft                  |
+| `python3 agent.py fork` | none | started by the owner, from a shell                    | ask the model where to cut, simulate both forests, save one file |
 
 The model has no tools. It receives links as text and returns one JSON object. It cannot reach the connector.
 Only `agent.decide()` calls the connector, and only for a draft whose status is `waiting`.
 
 ## Public pages
 
-| Address | What it shows | What it reads |
-|---|---|---|
-| `/` | the recorded forest run on two islands, and a sandbox | `code_repo` from config for the code link, then `/world.json` only |
-| `/morning` | the draft that waits and the past answers | `/state.json` |
-| `/world.json` | `docs/example-world.json`, as committed | nothing else |
+| Address       | What it shows                                         | What it reads                                                      |
+| ------------- | ----------------------------------------------------- | ------------------------------------------------------------------ |
+| `/`           | the recorded forest run on two islands, and a sandbox | `code_repo` from config for the code link, then `/world.json` only |
+| `/morning`    | the draft that waits and the past answers             | `/state.json`                                                      |
+| `/world.json` | `docs/example-world.json`, as committed               | nothing else                                                       |
 
 `/` opens no database and calls no model, so the replay still works when Claude Code is signed out.
 On `/`, a visitor's yes or no stays in the browser: it keeps one island and sends nothing. The desk has neither `/morning` nor `/world.json`.
@@ -40,16 +40,31 @@ At most one draft waits at a time. While one waits, a look stops before calling 
   "looking": false,
   "last_look": {
     "at": "2026-12-30T07:00:04Z",
-    "sources": [{"name": "Hacker News", "count": 40}, {"name": "Lobsters", "count": 25}]
+    "sources": [{ "name": "Hacker News", "count": 40 }, { "name": "Lobsters", "count": 25 }]
   },
   "waiting": {
-    "id": 3, "at": "2026-12-30T07:00:31Z", "source": "Hacker News",
-    "title": "Title of the link it kept", "url": "https://example.com/post",
-    "why": "One or two sentences.", "issue_title": "Try X on a small page", "issue_body": "Markdown"
+    "id": 3,
+    "at": "2026-12-30T07:00:31Z",
+    "source": "Hacker News",
+    "title": "Title of the link it kept",
+    "url": "https://example.com/post",
+    "why": "One or two sentences.",
+    "issue_title": "Try X on a small page",
+    "issue_body": "Markdown"
   },
   "history": [
-    {"id": 2, "at": "...", "decided_at": "...", "source": "Lobsters", "title": "...", "url": "...",
-     "why": "...", "issue_title": "...", "choice": "yes", "result_url": "https://github.com/.../issues/4"}
+    {
+      "id": 2,
+      "at": "...",
+      "decided_at": "...",
+      "source": "Lobsters",
+      "title": "...",
+      "url": "...",
+      "why": "...",
+      "issue_title": "...",
+      "choice": "yes",
+      "result_url": "https://github.com/.../issues/4"
+    }
   ]
 }
 ```
@@ -85,15 +100,15 @@ The scenario (`seed`, `wind`, `gestures`, the owner's `wish`) is in `config.json
 
 `docs/example-world.json` is a real run made on the Sprite, and the one `/` plays. No route serves the other runs saved in `data/worlds/`.
 
-| Field | Meaning |
-|---|---|
-| `rule` | version of the rule; replay refuses another one |
-| `seed`, `wind` | `wind` is `N`, `E`, `S` or `W`, the way the fire is pushed |
-| `gestures` | `[{"tick": 0, "ignite": [x, y]}]`, applied to both futures |
-| `forest` | the initial map, 22 strings of 30 characters |
-| `cut` | `{x0, y0, x1, y1}`, the rectangle cut before tick 0 in the second future |
-| `why` | the model's sentence; it is text, not a fact checked by the engine |
-| `wish` | the owner's preference given to the model |
+| Field                        | Meaning                                                                         |
+| ---------------------------- | ------------------------------------------------------------------------------- |
+| `rule`                       | version of the rule; replay refuses another one                                 |
+| `seed`, `wind`               | `wind` is `N`, `E`, `S` or `W`, the way the fire is pushed                      |
+| `gestures`                   | `[{"tick": 0, "ignite": [x, y]}]`, applied to both futures                      |
+| `forest`                     | the initial map, 22 strings of 30 characters                                    |
+| `cut`                        | `{x0, y0, x1, y1}`, the rectangle cut before tick 0 in the second future        |
+| `why`                        | the model's sentence; it is text, not a fact checked by the engine              |
+| `wish`                       | the owner's preference given to the model                                       |
 | `worlds.whole`, `worlds.cut` | `trees`, `cut`, `burned`, `standing` (= `trees` - `cut` - `burned`), and `fire` |
 
 `fire[t]` lists the cells that catch at tick `t`, each as `y * 30 + x`. A screen plays it without knowing the rule: a cell burns from its tick for 4 ticks, then is ash. Trees inside `cut` are stumps in the second future.

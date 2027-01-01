@@ -28,7 +28,10 @@ function createGate(root, caption) {
 
   // seeded, so a resize does not reshuffle the story
   let seed = 1;
-  const random = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  const random = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
 
   function blockHeight(count) {
     return 22 + Math.max(1, Math.ceil((count || 0) / PER_ROW)) * PITCH + 12;
@@ -55,7 +58,17 @@ function createGate(root, caption) {
       const stop = { x: pivot.x - armLen + 26 - slipW / 2, y: beltY - slipH / 2 - 4 };
       const kept = { x: Math.max(belt.x0 + slipW / 2 + 4, stop.x - 160), y: stop.y };
       return {
-        W, H, vertical, sources, belt, pivot, armLen, slipW, slipH, stop, kept,
+        W,
+        H,
+        vertical,
+        sources,
+        belt,
+        pivot,
+        armLen,
+        slipW,
+        slipH,
+        stop,
+        kept,
         inbox: { x: W - 54, y: beltY - 52 },
         postFoot: beltY + 48,
       };
@@ -63,7 +76,9 @@ function createGate(root, caption) {
     let y = 4;
     for (let i = 0; i < data.sources.length; i += 2) {
       const pair = data.sources.slice(i, i + 2);
-      pair.forEach((s, j) => { sources.push({ ...s, x: 16 + j * Math.floor((W - 24) / 2), y }); });
+      pair.forEach((s, j) => {
+        sources.push({ ...s, x: 16 + j * Math.floor((W - 24) / 2), y });
+      });
       y += Math.max(...pair.map((s) => blockHeight(s.count))) - 2;
     }
     const srcH = Math.max(y, 40);
@@ -75,7 +90,13 @@ function createGate(root, caption) {
     const pivot = { x: Math.min(x + slipW / 2 + 28, W - 34), y: armY };
     const stop = { x, y: armY - 9 - slipH / 2 };
     return {
-      W, H, vertical, sources, slipW, slipH, stop,
+      W,
+      H,
+      vertical,
+      sources,
+      slipW,
+      slipH,
+      stop,
       pivot,
       armLen: pivot.x - (x - slipW / 2) + 16,
       belt: { x, y0: srcH + 14, y1: H - 74 },
@@ -90,7 +111,11 @@ function createGate(root, caption) {
     const list = [];
     L.sources.forEach((s) => {
       for (let k = 0; k < (s.count || 0); k++) {
-        list.push({ source: s.name, k, home: { x: s.x + (k % PER_ROW) * PITCH, y: s.y + 22 + Math.floor(k / PER_ROW) * PITCH } });
+        list.push({
+          source: s.name,
+          k,
+          home: { x: s.x + (k % PER_ROW) * PITCH, y: s.y + 22 + Math.floor(k / PER_ROW) * PITCH },
+        });
       }
     });
     if (!list.length) return list;
@@ -102,7 +127,10 @@ function createGate(root, caption) {
       kept = pool[Math.floor(pool.length / 2)];
       kept.kept = true;
     }
-    const order = list.map((d) => [random(), d]).sort((a, c) => a[0] - c[0]).map((p) => p[1]);
+    const order = list
+      .map((d) => [random(), d])
+      .sort((a, c) => a[0] - c[0])
+      .map((p) => p[1]);
     // fallen dots lie scattered, one free cell each: a drift, not a chart
     const taken = new Set();
     const scatter = (from, to, bottom, rows) => {
@@ -145,7 +173,12 @@ function createGate(root, caption) {
     const layer = (hex, paint) => g.drawImage(ditherLayer(W, H, hex, paint), 0, 0);
     const rect = (hex, x, y, w, h) => {
       g.fillStyle = hex;
-      g.fillRect(Math.round(x / PX), Math.round(y / PX), Math.max(1, Math.round(w / PX)), Math.max(1, Math.round(h / PX)));
+      g.fillRect(
+        Math.round(x / PX),
+        Math.round(y / PX),
+        Math.max(1, Math.round(w / PX)),
+        Math.max(1, Math.round(h / PX)),
+      );
     };
 
     const pine = (c, x, foot, h) => {
@@ -215,7 +248,16 @@ function createGate(root, caption) {
       });
       layer('#2F6450', (c, tone) => {
         c.fillStyle = tone(0.8);
-        [[0.58, 74], [0.605, 52], [0.72, 92], [0.745, 62], [0.968, 120], [0.995, 82]].forEach(([p, h]) => { pine(c, W * p, belt.y + 6, h); });
+        [
+          [0.58, 74],
+          [0.605, 52],
+          [0.72, 92],
+          [0.745, 62],
+          [0.968, 120],
+          [0.995, 82],
+        ].forEach(([p, h]) => {
+          pine(c, W * p, belt.y + 6, h);
+        });
       });
       lampGlow(W * 0.885, Math.max(60, belt.y - 226), belt.y, 78);
       // snow under the belt
@@ -235,7 +277,12 @@ function createGate(root, caption) {
       moon(36, belt.y0 + 34);
       layer('#2F6450', (c, tone) => {
         c.fillStyle = tone(0.75);
-        [[18, 0.5, 66], [40, 0.52, 46], [W - 20, 0.44, 80], [W - 44, 0.45, 50]].forEach(([x, p, h]) => {
+        [
+          [18, 0.5, 66],
+          [40, 0.52, 46],
+          [W - 20, 0.44, 80],
+          [W - 44, 0.45, 50],
+        ].forEach(([x, p, h]) => {
           pine(c, x, belt.y0 + (L.pivot.y - belt.y0) * p * 1.6, h);
         });
       });
@@ -279,22 +326,64 @@ function createGate(root, caption) {
     labels.textContent = '';
     for (const s of L.sources) {
       const failed = s.count == null;
-      const node = place('g-src' + (failed ? ' off' : ''), s.x, s.y,
-        el('span', { text: s.name }), el('b', { text: failed ? 'no answer' : String(s.count) }));
+      const node = place(
+        'g-src' + (failed ? ' off' : ''),
+        s.x,
+        s.y,
+        el('span', { text: s.name }),
+        el('b', { text: failed ? 'no answer' : String(s.count) }),
+      );
       node.style.width = (L.vertical ? (W - 40) / 2 : 160) + 'px';
     }
     // nothing is claimed before the state has arrived
     const inboxNote = data.loaded ? data.sent + ' sent' : '';
-    if (L.vertical) place('g-note g-inbox', L.inbox.x + 46, L.inbox.y - 14, el('b', { text: 'Inbox' }), el('span', { text: inboxNote }));
-    else place('g-note g-inbox mid', L.inbox.x - 4, L.belt.y + 24, el('b', { text: 'Inbox' }), el('span', { text: inboxNote }));
-    if (L.vertical) place('g-note g-rule', 14, L.pivot.y + 22, el('span', { text: 'Opens only' }), el('span', { text: 'for a yes' }));
-    else place('g-note g-rule', L.pivot.x + 18, L.belt.y + 24, el('span', { text: 'Opens only for a yes' }));
+    if (L.vertical)
+      place(
+        'g-note g-inbox',
+        L.inbox.x + 46,
+        L.inbox.y - 14,
+        el('b', { text: 'Inbox' }),
+        el('span', { text: inboxNote }),
+      );
+    else
+      place(
+        'g-note g-inbox mid',
+        L.inbox.x - 4,
+        L.belt.y + 24,
+        el('b', { text: 'Inbox' }),
+        el('span', { text: inboxNote }),
+      );
+    if (L.vertical)
+      place(
+        'g-note g-rule',
+        14,
+        L.pivot.y + 22,
+        el('span', { text: 'Opens only' }),
+        el('span', { text: 'for a yes' }),
+      );
+    else
+      place(
+        'g-note g-rule',
+        L.pivot.x + 18,
+        L.belt.y + 24,
+        el('span', { text: 'Opens only for a yes' }),
+      );
     letGo = null;
     const gone = dots.filter((d) => !d.kept).length;
     if (data.waiting && gone) {
       letGo = L.vertical
-        ? place('g-note g-gone', 14, L.H - 62 - Math.ceil(gone / 8) * 4, el('span', { text: gone + ' let go' }))
-        : place('g-note g-gone', L.belt.x0 + 24, L.belt.y + 24, el('span', { text: gone + ' let go' }));
+        ? place(
+            'g-note g-gone',
+            14,
+            L.H - 62 - Math.ceil(gone / 8) * 4,
+            el('span', { text: gone + ' let go' }),
+          )
+        : place(
+            'g-note g-gone',
+            L.belt.x0 + 24,
+            L.belt.y + 24,
+            el('span', { text: gone + ' let go' }),
+          );
     }
     draw();
   }
@@ -379,7 +468,8 @@ function createGate(root, caption) {
     }
     if (slip.dataset.kind !== kind) {
       slip.dataset.kind = kind;
-      slipKind.textContent = kind === 'waiting' ? 'Waiting for a yes' : ('Last yes ' + day(draft.decided_at)).trim();
+      slipKind.textContent =
+        kind === 'waiting' ? 'Waiting for a yes' : ('Last yes ' + day(draft.decided_at)).trim();
       slipTitle.textContent = draft.issue_title || draft.title || '';
       slipFrom.textContent = draft.source ? 'From ' + draft.source : '';
     }
@@ -428,9 +518,11 @@ function createGate(root, caption) {
     b.fillStyle = '#2F6450';
     const { belt } = L;
     if (L.vertical) {
-      for (let y = belt.y0 + 6 + shift; y < belt.y1 - 8; y += 24) b.fillRect(Math.round(belt.x / PX) - 1, Math.round(y / PX), 2, 4);
+      for (let y = belt.y0 + 6 + shift; y < belt.y1 - 8; y += 24)
+        b.fillRect(Math.round(belt.x / PX) - 1, Math.round(y / PX), 2, 4);
     } else {
-      for (let x = belt.x0 + 6 + shift; x < belt.x1 - 8; x += 24) b.fillRect(Math.round(x / PX), Math.round((belt.y + 7) / PX), 4, 1);
+      for (let x = belt.x0 + 6 + shift; x < belt.x1 - 8; x += 24)
+        b.fillRect(Math.round(x / PX), Math.round((belt.y + 7) / PX), 4, 1);
     }
     drawDots(act, t);
 
@@ -441,21 +533,50 @@ function createGate(root, caption) {
       // t: ride 0-2.2, wait, rise 3-4.2, pass 4.2-6.2, fall from 6.2
       if (t < 6.2) angle = 1.43 * ease((t - 3) / 1.2);
       else angle = barrierFall(t - 6.2);
-      if (t < 4.2) showSlip('yes', data.replay, lerp(L.kept, L.stop, ease(t / 2.2)), 1, Math.min(1, t / 0.5), t > 2.5 ? 'yes' : '');
+      if (t < 4.2)
+        showSlip(
+          'yes',
+          data.replay,
+          lerp(L.kept, L.stop, ease(t / 2.2)),
+          1,
+          Math.min(1, t / 0.5),
+          t > 2.5 ? 'yes' : '',
+        );
       else {
         const u = ease((t - 4.2) / 2);
         const into = { x: L.inbox.x - (L.vertical ? 0 : 30), y: L.inbox.y };
-        showSlip('yes', data.replay, lerp(L.stop, into, u), u < 0.25 ? 1 : 1 - (u - 0.25) * 1.15, u < 0.8 ? 1 : (1 - u) / 0.2, 'yes');
+        showSlip(
+          'yes',
+          data.replay,
+          lerp(L.stop, into, u),
+          u < 0.25 ? 1 : 1 - (u - 0.25) * 1.15,
+          u < 0.8 ? 1 : (1 - u) / 0.2,
+          'yes',
+        );
       }
       if (t < 6.2) sent = Math.max(0, sent - 1);
     } else if (act === 'read') {
       // the fall of the last bounce carries over into the next act
       if (data.replay) angle = barrierFall(t + 1.2);
       const kept = dots.find((d) => d.kept);
-      const born = kept ? kept.release + 0.8 + Math.max(0.01, (L.vertical ? L.kept.y - L.belt.y0 - 4 : L.kept.x - L.belt.x0 - 6) / (L.vertical ? 120 : 210)) : 2;
+      const born = kept
+        ? kept.release +
+          0.8 +
+          Math.max(
+            0.01,
+            (L.vertical ? L.kept.y - L.belt.y0 - 4 : L.kept.x - L.belt.x0 - 6) /
+              (L.vertical ? 120 : 210),
+          )
+        : 2;
       const grow = ease((t - born) / 0.7);
       const roll = ease((t - born - 0.9) / 1.6);
-      showSlip('waiting', t > born ? data.waiting : null, lerp(L.kept, L.stop, roll), 0.12 + 0.88 * grow, grow);
+      showSlip(
+        'waiting',
+        t > born ? data.waiting : null,
+        lerp(L.kept, L.stop, roll),
+        0.12 + 0.88 * grow,
+        grow,
+      );
       gone = ease((t - 4.5) / 1);
     } else if (act === 'hold') {
       showSlip('waiting', data.waiting, L.stop);
@@ -518,7 +639,12 @@ function createGate(root, caption) {
       replay: state.history.find((h) => h.choice === 'yes') || null,
       sent: state.history.filter((h) => h.choice === 'yes').length,
     };
-    const next = JSON.stringify([data.loaded, data.sources, data.waiting && data.waiting.id, data.sent]);
+    const next = JSON.stringify([
+      data.loaded,
+      data.sources,
+      data.waiting && data.waiting.id,
+      data.sent,
+    ]);
     if (next !== signature) {
       signature = next;
       time = 0;

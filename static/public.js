@@ -14,31 +14,55 @@ function waitingSlip(state) {
         : 'Nothing is waiting. The next look is tomorrow morning.',
     });
   }
-  return el('article', { class: 'slip' },
-    el('div', { class: 'slip-face slip-grid' },
-      el('div', { class: 'slip-from' },
+  return el(
+    'article',
+    { class: 'slip' },
+    el(
+      'div',
+      { class: 'slip-face slip-grid' },
+      el(
+        'div',
+        { class: 'slip-from' },
         el('p', { class: 'slip-meta', text: meta(w) }),
         el('h3', { class: 'slip-label', text: 'The link it kept' }),
         el('p', {}, link(w.url, w.title, 'kept')),
         el('h3', { class: 'slip-label', text: 'Why' }),
         el('p', { text: w.why }),
-        el('p', { class: 'status' },
+        el(
+          'p',
+          { class: 'status' },
           el('span', { class: 'stamp wait', text: 'Waiting' }),
-          el('span', { text: 'Only its owner can answer.' }))),
-      el('div', { class: 'slip-draft' },
+          el('span', { text: 'Only its owner can answer.' }),
+        ),
+      ),
+      el(
+        'div',
+        { class: 'slip-draft' },
         el('h3', { class: 'slip-label', text: 'The issue it drafted' }),
         el('p', { class: 'issue-title', text: w.issue_title }),
-        el('pre', { text: w.issue_body }))));
+        el('pre', { text: w.issue_body }),
+      ),
+    ),
+  );
 }
 
 function answer(h) {
   const yes = h.choice === 'yes';
-  return el('li', { class: 'stub slip-face' },
+  return el(
+    'li',
+    { class: 'stub slip-face' },
     el('span', { class: 'stamp ' + (yes ? 'yes' : 'no'), text: yes ? 'Yes' : 'No' }),
-    el('div', { class: 'stub-text' },
+    el(
+      'div',
+      { class: 'stub-text' },
       el('strong', { text: h.issue_title || h.title }),
-      el('span', { class: 'slip-meta', text: [h.source, day(h.decided_at || h.at)].filter(Boolean).join(', ') })),
-    yes && safeHref(h.result_url) ? link(h.result_url, 'Open the issue', 'open') : null);
+      el('span', {
+        class: 'slip-meta',
+        text: [h.source, day(h.decided_at || h.at)].filter(Boolean).join(', '),
+      }),
+    ),
+    yes && safeHref(h.result_url) ? link(h.result_url, 'Open the issue', 'open') : null,
+  );
 }
 
 function answered(history) {
@@ -46,9 +70,12 @@ function answered(history) {
   const out = [el('ul', { class: 'stubs' }, ...history.slice(0, 6).map(answer))];
   const older = history.slice(6);
   if (older.length) {
-    const fold = el('details', {},
+    const fold = el(
+      'details',
+      {},
       el('summary', { text: `Show ${older.length} older` }),
-      el('ul', { class: 'stubs' }, ...older.map(answer)));
+      el('ul', { class: 'stubs' }, ...older.map(answer)),
+    );
     fold.open = Boolean($('#answered-body details[open]'));
     out.push(fold);
   }

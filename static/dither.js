@@ -88,7 +88,11 @@ function drawBarrier(ctx, { x, y, len, angle, ground }) {
   const sin = Math.sin(angle);
   const tail = 20;
   const reach = L + 2;
-  for (let py = Math.floor(Y - reach * Math.max(sin, 0) - 16); py <= Y + Math.ceil(tail * sin) + 16; py++) {
+  for (
+    let py = Math.floor(Y - reach * Math.max(sin, 0) - 16);
+    py <= Y + Math.ceil(tail * sin) + 16;
+    py++
+  ) {
     for (let px = Math.floor(X - reach * cos - 14); px <= X + tail + 14; px++) {
       const dx = px - X;
       const dy = py - Y;
@@ -97,7 +101,8 @@ function drawBarrier(ctx, { x, y, len, angle, ground }) {
       let colour = null;
       if (along >= -tail && along <= -tail + 13 && Math.abs(across) <= 10) {
         // counterweight: a cast-iron block with a lit rim
-        colour = across > 8.5 ? '#F6F3E7' : across > 3 ? '#8FAE9F' : across > -5 ? '#5E8A77' : '#3D6A57';
+        colour =
+          across > 8.5 ? '#F6F3E7' : across > 3 ? '#8FAE9F' : across > -5 ? '#5E8A77' : '#3D6A57';
       } else if (along >= -tail && along <= L) {
         const half = 5.2 - (2 * Math.max(0, along)) / L;
         if (Math.abs(across) <= half) {
@@ -105,7 +110,11 @@ function drawBarrier(ctx, { x, y, len, angle, ground }) {
           if (across < -half + 1.4) colour = colour === '#E5452F' ? '#A82C1C' : '#B9C9BF';
         }
         // snow lying on the top edge
-        if (along > 8 && across > half - 1 && across <= half + 1.2 + Math.sin(along * 0.23) + Math.sin(along * 0.71)) {
+        if (
+          along > 8 &&
+          across > half - 1 &&
+          across <= half + 1.2 + Math.sin(along * 0.23) + Math.sin(along * 0.71)
+        ) {
           colour = '#FFFFFF';
         }
       }
