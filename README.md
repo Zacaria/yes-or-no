@@ -84,7 +84,8 @@ What would you let your agent do without asking? [Tell me in an issue.](https://
 
 ## Contributors
 
-[![Contributors](https://contrib.rocks/image?repo=Zacaria/yes-or-no)](https://github.com/Zacaria/yes-or-no/graphs/contributors)
+<!-- contributors:start -->
+<!-- contributors:end -->
 
 ## Releases
 
