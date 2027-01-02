@@ -85,6 +85,13 @@ What would you let your agent do without asking? [Tell me in an issue.](https://
 ## Contributors
 
 <!-- contributors:start -->
+
+<a href="https://github.com/Zacaria"><img src="https://avatars.githubusercontent.com/u/5860751?v=4&s=96" width="48" height="48" alt="Zacaria"></a>
+<a href="https://github.com/0xDemigod"><img src="https://avatars.githubusercontent.com/u/98689588?v=4&s=96" width="48" height="48" alt="0xDemigod"></a>
+<a href="https://github.com/Rockdrigo0806"><img src="https://avatars.githubusercontent.com/u/125789965?v=4&s=96" width="48" height="48" alt="Rockdrigo0806"></a>
+<a href="https://github.com/bdprk"><img src="https://avatars.githubusercontent.com/u/114048701?v=4&s=96" width="48" height="48" alt="bdprk"></a>
+<a href="https://github.com/guantalin50-svg"><img src="https://avatars.githubusercontent.com/u/328982454?v=4&s=96" width="48" height="48" alt="guantalin50-svg"></a>
+
 <!-- contributors:end -->
 
 ## Releases
